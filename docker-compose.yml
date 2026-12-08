@@ -1,0 +1,528 @@
+services:
+  profile-db:
+    image: postgres:16-alpine
+    container_name: profile-db
+    environment:
+      POSTGRES_DB: ${PROFILE_DB_NAME:-profile_db}
+      POSTGRES_USER: ${PROFILE_DB_USER:-profile_user}
+      POSTGRES_PASSWORD: ${PROFILE_DB_PASSWORD:?Set PROFILE_DB_PASSWORD in .env}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+    - profile_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+    - glow-network
+  catalog-db:
+    image: postgres:16-alpine
+    container_name: catalog-db
+    environment:
+      POSTGRES_DB: ${CATALOG_DB_NAME:-glow_catalog}
+      POSTGRES_USER: ${CATALOG_DB_USER:-glow_catalog}
+      POSTGRES_PASSWORD: ${CATALOG_DB_PASSWORD:?Set CATALOG_DB_PASSWORD in .env}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+    - catalog_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+    - glow-network
+  planner-db:
+    image: postgres:16-alpine
+    container_name: planner-db
+    environment:
+      POSTGRES_DB: ${PLANNER_DB_NAME:-planner_db}
+      POSTGRES_USER: ${PLANNER_DB_USER:-planner_user}
+      POSTGRES_PASSWORD: ${PLANNER_DB_PASSWORD:?Set PLANNER_DB_PASSWORD in .env}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+    - planner_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+    - glow-network
+  favorites-db:
+    image: postgres:16-alpine
+    container_name: favorites-db
+    environment:
+      POSTGRES_DB: ${FAVORITES_DB_NAME:-favorites_db}
+      POSTGRES_USER: ${FAVORITES_DB_USER:-favorites_user}
+      POSTGRES_PASSWORD: ${FAVORITES_DB_PASSWORD:?Set FAVORITES_DB_PASSWORD in .env}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+    - favorites_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+    - glow-network
+  partner-store-db:
+    image: postgres:16-alpine
+    container_name: partner-store-db
+    environment:
+      POSTGRES_DB: ${PARTNER_DB_NAME:-partner_store_db}
+      POSTGRES_USER: ${PARTNER_DB_USER:-partner_user}
+      POSTGRES_PASSWORD: ${PARTNER_DB_PASSWORD:?Set PARTNER_DB_PASSWORD in .env}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+    - partner_store_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+    - glow-network
+  profile-service:
+    build:
+      context: ./services/profile-service
+      dockerfile: Dockerfile
+    container_name: profile-service
+    environment:
+      SERVER_PORT: '8081'
+      SPRING_DATASOURCE_URL: jdbc:postgresql://profile-db:5432/${PROFILE_DB_NAME:-profile_db}
+      SPRING_DATASOURCE_USERNAME: ${PROFILE_DB_USER:-profile_user}
+      SPRING_DATASOURCE_PASSWORD: ${PROFILE_DB_PASSWORD:?Set PROFILE_DB_PASSWORD in .env}
+      GLOW_JWT_SECRET: ${GLOW_JWT_SECRET:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@gmail.com}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_NAME: ${ADMIN_NAME:-Administrateur Glow}
+      GLOW_SEED_ACCOUNTS: ${GLOW_SEED_ACCOUNTS:-false}
+      GLOW_SEED_PASSWORD: ${GLOW_SEED_PASSWORD:-}
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,info
+      JAVA_TOOL_OPTIONS: ${GLOW_JAVA_TOOL_OPTIONS:--Xmx384m -XX:ActiveProcessorCount=2}
+    depends_on:
+      profile-db:
+        condition: service_healthy
+    ports:
+    - 127.0.0.1:8081:8081
+    networks:
+    - glow-network
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - --max-time
+      - '4'
+      - http://localhost:8081/actuator/health
+      interval: 20s
+      timeout: 6s
+      start_period: 180s
+      retries: 12
+  catalog-service:
+    build:
+      context: ./services/catalog-service
+      dockerfile: Dockerfile
+    container_name: catalog-service
+    environment:
+      SERVER_PORT: '8082'
+      DB_URL: jdbc:postgresql://catalog-db:5432/${CATALOG_DB_NAME:-glow_catalog}
+      DB_USERNAME: ${CATALOG_DB_USER:-glow_catalog}
+      DB_PASSWORD: ${CATALOG_DB_PASSWORD:?Set CATALOG_DB_PASSWORD in .env}
+      PROFILE_SERVICE_URL: http://profile-service:8081
+      GLOW_JWT_SECRET: ${GLOW_JWT_SECRET:-}
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,info
+      JAVA_TOOL_OPTIONS: ${GLOW_JAVA_TOOL_OPTIONS:--Xmx384m -XX:ActiveProcessorCount=2}
+    depends_on:
+      catalog-db:
+        condition: service_healthy
+    ports:
+    - 127.0.0.1:8082:8082
+    networks:
+    - glow-network
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - --max-time
+      - '4'
+      - http://localhost:8082/actuator/health
+      interval: 20s
+      timeout: 6s
+      start_period: 180s
+      retries: 12
+  planner-service:
+    build:
+      context: ./services/planner-service
+      dockerfile: Dockerfile
+    container_name: planner-service
+    environment:
+      GLOW_JWT_SECRET: ${GLOW_JWT_SECRET:?Set GLOW_JWT_SECRET in .env}
+      SERVER_PORT: '8083'
+      SPRING_DATASOURCE_URL: jdbc:postgresql://planner-db:5432/${PLANNER_DB_NAME:-planner_db}
+      SPRING_DATASOURCE_USERNAME: ${PLANNER_DB_USER:-planner_user}
+      SPRING_DATASOURCE_PASSWORD: ${PLANNER_DB_PASSWORD:?Set PLANNER_DB_PASSWORD in .env}
+      PROFILE_SERVICE_URL: http://profile-service:8081
+      CATALOG_SERVICE_URL: http://catalog-service:8082
+      FAVORITES_SERVICE_URL: http://favorites-service:8085
+      RECOMMENDATION_GRPC_HOST: recommendation-service
+      RECOMMENDATION_GRPC_PORT: '9090'
+      PLANNER_CLIENTS_RECOMMENDATION_DEADLINE: ${PLANNER_CLIENTS_RECOMMENDATION_DEADLINE:-15s}
+      PARTNER_STORE_SOAP_URL: http://partner-store-service:8086/ws
+      GLOW_CHALLENGES_SERVICE_URL: http://glow-challenges-service:8094
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,info
+      JAVA_TOOL_OPTIONS: ${GLOW_JAVA_TOOL_OPTIONS:--Xmx384m -XX:ActiveProcessorCount=2}
+    depends_on:
+      planner-db:
+        condition: service_healthy
+      profile-service:
+        condition: service_healthy
+      catalog-service:
+        condition: service_healthy
+      favorites-service:
+        condition: service_healthy
+      recommendation-service:
+        condition: service_healthy
+      partner-store-service:
+        condition: service_healthy
+      glow-challenges-service:
+        condition: service_healthy
+    ports:
+    - 127.0.0.1:8083:8083
+    networks:
+    - glow-network
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - --max-time
+      - '4'
+      - http://localhost:8083/actuator/health
+      interval: 20s
+      timeout: 6s
+      start_period: 180s
+      retries: 12
+  recommendation-service:
+    build:
+      context: ./services/recommendation-service
+      dockerfile: Dockerfile
+    container_name: recommendation-service
+    environment:
+      GRPC_PORT: '9090'
+      CATALOG_URL: http://catalog-service:8082
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-6-luna}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com/v1}
+      OPENAI_TIMEOUT_SECONDS: ${OPENAI_TIMEOUT_SECONDS:-12}
+      OPENAI_FASHION_ENABLED: ${OPENAI_FASHION_ENABLED:-true}
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,info
+      JAVA_TOOL_OPTIONS: ${GLOW_JAVA_TOOL_OPTIONS:--Xmx384m -XX:ActiveProcessorCount=2}
+    depends_on:
+      catalog-service:
+        condition: service_healthy
+    ports:
+    - 127.0.0.1:9090:9090
+    networks:
+    - glow-network
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - --max-time
+      - '4'
+      - http://localhost:8080/actuator/health
+      interval: 20s
+      timeout: 6s
+      start_period: 180s
+      retries: 12
+  assistant-service:
+    build:
+      context: ./services/assistant-service
+      dockerfile: Dockerfile
+    container_name: assistant-service
+    environment:
+      GRPC_PORT: '9091'
+      HTTP_PORT: '8091'
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-flash-latest}
+      CATALOG_URL: http://catalog-service:8082
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,info
+      JAVA_TOOL_OPTIONS: ${GLOW_JAVA_TOOL_OPTIONS:--Xmx384m -XX:ActiveProcessorCount=2}
+    depends_on:
+      catalog-service:
+        condition: service_healthy
+    ports:
+    - 127.0.0.1:9091:9091
+    - 127.0.0.1:8091:8091
+    networks:
+    - glow-network
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - --max-time
+      - '4'
+      - http://localhost:8091/actuator/health
+      interval: 20s
+      timeout: 6s
+      start_period: 180s
+      retries: 12
+  beauty-scanner-service:
+    build:
+      context: ./services/beauty-scanner-service
+      dockerfile: Dockerfile
+    container_name: beauty-scanner-service
+    environment:
+      GRPC_PORT: '9093'
+      HTTP_PORT: '8093'
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,info
+      JAVA_TOOL_OPTIONS: ${GLOW_JAVA_TOOL_OPTIONS:--Xmx384m -XX:ActiveProcessorCount=2}
+    ports:
+    - 127.0.0.1:9093:9093
+    - 127.0.0.1:8093:8093
+    networks:
+    - glow-network
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - --max-time
+      - '4'
+      - http://localhost:8093/actuator/health
+      interval: 20s
+      timeout: 6s
+      start_period: 180s
+      retries: 12
+  challenges-db:
+    image: postgres:16-alpine
+    container_name: challenges-db
+    command:
+    - postgres
+    - -c
+    - timezone=Africa/Tunis
+    environment:
+      POSTGRES_DB: ${CHALLENGES_DB_NAME:-glow_challenges}
+      POSTGRES_USER: ${CHALLENGES_DB_USER:-glow_challenges}
+      POSTGRES_PASSWORD: ${CHALLENGES_DB_PASSWORD:?Set CHALLENGES_DB_PASSWORD in .env}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+    - challenges_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+    - glow-network
+  glow-challenges-service:
+    build:
+      context: ./services/glow-challenges-service
+      dockerfile: Dockerfile
+    container_name: glow-challenges-service
+    environment:
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_CHALLENGES_MODEL: ${GEMINI_CHALLENGES_MODEL:-gemini-3.5-flash-lite}
+      CATALOG_SERVICE_URL: http://catalog-service:8082
+      PROFILE_SERVICE_URL: http://profile-service:8081
+      GRPC_PORT: '9094'
+      HTTP_PORT: '8094'
+      DB_URL: jdbc:postgresql://challenges-db:5432/${CHALLENGES_DB_NAME:-glow_challenges}
+      DB_USER: ${CHALLENGES_DB_USER:-glow_challenges}
+      DB_PASSWORD: ${CHALLENGES_DB_PASSWORD:?Set CHALLENGES_DB_PASSWORD in .env}
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,info
+      JAVA_TOOL_OPTIONS: ${GLOW_JAVA_TOOL_OPTIONS:--Xmx384m -XX:ActiveProcessorCount=2}
+    depends_on:
+      challenges-db:
+        condition: service_healthy
+    ports:
+    - 127.0.0.1:9094:9094
+    - 127.0.0.1:8094:8094
+    networks:
+    - glow-network
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - --max-time
+      - '4'
+      - http://localhost:8094/actuator/health
+      interval: 20s
+      timeout: 6s
+      start_period: 180s
+      retries: 12
+  partner-store-service:
+    build:
+      context: .
+      dockerfile: services/partner-store-service/Dockerfile
+    container_name: partner-store-service
+    environment:
+      SERVER_PORT: '8086'
+      SPRING_DATASOURCE_URL: jdbc:postgresql://partner-store-db:5432/${PARTNER_DB_NAME:-partner_store_db}
+      SPRING_DATASOURCE_USERNAME: ${PARTNER_DB_USER:-partner_user}
+      SPRING_DATASOURCE_PASSWORD: ${PARTNER_DB_PASSWORD:?Set PARTNER_DB_PASSWORD in .env}
+      GLOW_JWT_SECRET: ${GLOW_JWT_SECRET:-}
+      GLOW_CHALLENGES_SERVICE_URL: http://glow-challenges-service:8094
+      CATALOG_SERVICE_URL: http://catalog-service:8082
+      KONNECT_API_BASE_URL: ${KONNECT_API_BASE_URL:-https://api.sandbox.konnect.network/api/v2}
+      KONNECT_API_KEY: ${KONNECT_API_KEY:-}
+      KONNECT_RECEIVER_WALLET_ID: ${KONNECT_RECEIVER_WALLET_ID:-}
+      GLOW_FRONTEND_URL: ${GLOW_FRONTEND_URL:-http://localhost:3000}
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,info
+      JAVA_TOOL_OPTIONS: ${GLOW_JAVA_TOOL_OPTIONS:--Xmx384m -XX:ActiveProcessorCount=2}
+    depends_on:
+      partner-store-db:
+        condition: service_healthy
+      glow-challenges-service:
+        condition: service_healthy
+      catalog-service:
+        condition: service_healthy
+    ports:
+    - 127.0.0.1:8086:8086
+    networks:
+    - glow-network
+    healthcheck:
+      test: ["CMD", "curl", "-sS", "--max-time", "4", "-o", "/dev/null", "http://localhost:8086/"]
+      interval: 20s
+      timeout: 6s
+      start_period: 180s
+      retries: 12
+  favorites-service:
+    build:
+      context: ./services/favorites-feedback-service
+      dockerfile: Dockerfile
+    container_name: favorites-service
+    environment:
+      GLOW_JWT_SECRET: ${GLOW_JWT_SECRET:?Set GLOW_JWT_SECRET in .env}
+      SERVER_PORT: '8085'
+      DB_URL: jdbc:postgresql://favorites-db:5432/${FAVORITES_DB_NAME:-favorites_db}
+      DB_USERNAME: ${FAVORITES_DB_USER:-favorites_user}
+      DB_PASSWORD: ${FAVORITES_DB_PASSWORD:?Set FAVORITES_DB_PASSWORD in .env}
+      DB_DRIVER: org.postgresql.Driver
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,info
+      JAVA_TOOL_OPTIONS: ${GLOW_JAVA_TOOL_OPTIONS:--Xmx384m -XX:ActiveProcessorCount=2}
+    depends_on:
+      favorites-db:
+        condition: service_healthy
+    ports:
+    - 127.0.0.1:8085:8085
+    networks:
+    - glow-network
+    healthcheck:
+      test: ["CMD", "curl", "-sS", "--max-time", "4", "-o", "/dev/null", "http://localhost:8085/"]
+      interval: 20s
+      timeout: 6s
+      start_period: 180s
+      retries: 12
+  api-gateway:
+    build:
+      context: ./api-gateway
+      dockerfile: Dockerfile
+    container_name: api-gateway
+    environment:
+      GLOW_JWT_SECRET: ${GLOW_JWT_SECRET:?Set GLOW_JWT_SECRET in .env}
+      SERVER_PORT: '8087'
+      PROFILE_SERVICE_URL: http://profile-service:8081
+      CATALOG_SERVICE_URL: http://catalog-service:8082
+      PLANNER_SERVICE_URL: http://planner-service:8083
+      FAVORITES_SERVICE_URL: http://favorites-service:8085
+      PARTNER_STORE_SERVICE_URL: http://partner-store-service:8086
+      ASSISTANT_GRPC_HOST: assistant-service
+      ASSISTANT_GRPC_PORT: '9091'
+      BEAUTY_SCANNER_GRPC_HOST: beauty-scanner-service
+      BEAUTY_SCANNER_GRPC_PORT: '9093'
+      GLOW_CHALLENGES_GRPC_HOST: glow-challenges-service
+      GLOW_CHALLENGES_GRPC_PORT: '9094'
+      GLOW_CHALLENGES_SERVICE_URL: http://glow-challenges-service:8094
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,info
+      JAVA_TOOL_OPTIONS: ${GLOW_JAVA_TOOL_OPTIONS:--Xmx384m -XX:ActiveProcessorCount=2}
+    depends_on:
+      profile-service:
+        condition: service_healthy
+      catalog-service:
+        condition: service_healthy
+      planner-service:
+        condition: service_healthy
+      favorites-service:
+        condition: service_healthy
+      partner-store-service:
+        condition: service_healthy
+      assistant-service:
+        condition: service_healthy
+      beauty-scanner-service:
+        condition: service_healthy
+      glow-challenges-service:
+        condition: service_healthy
+    ports:
+    - 127.0.0.1:8087:8087
+    networks:
+    - glow-network
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - --max-time
+      - '4'
+      - http://localhost:8087/actuator/health
+      interval: 20s
+      timeout: 6s
+      start_period: 180s
+      retries: 12
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: frontend
+    environment:
+      GATEWAY_URL: http://api-gateway:8087
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+    ports:
+    - 3000:80
+    volumes:
+    - catalog_images_data:/usr/share/nginx/html/images/imported:ro
+    networks:
+    - glow-network
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1/
+      interval: 20s
+      timeout: 5s
+      retries: 5
+volumes:
+  profile_data: null
+  catalog_data: null
+  catalog_images_data: null
+  planner_data: null
+  favorites_data: null
+  partner_store_data: null
+  challenges_data: null
+networks:
+  glow-network:
+    driver: bridge

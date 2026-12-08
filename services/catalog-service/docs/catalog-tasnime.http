@@ -1,0 +1,50 @@
+### Créer un produit de test (uniquement si aucun produit n'existe)
+POST http://localhost:8082/api/v1/products
+Content-Type: application/json
+
+{
+  "name": "Tunique test",
+  "description": "Produit de test pour les associations",
+  "category": "Tunique",
+  "brand": "Glow",
+  "price": 79.90,
+  "currency": "TND",
+  "imageUrl": "https://example.com/tunique.jpg"
+}
+
+### Créer un Look — remplacer 1 par un vrai productId
+POST http://localhost:8082/api/v1/looks
+Content-Type: application/json
+
+{
+  "title": "Look casual chic",
+  "description": "Une tenue confortable pour la journée.",
+  "occasion": "Casual",
+  "imageUrl": "https://example.com/look.jpg",
+  "productIds": [1]
+}
+
+### Lister les Looks
+GET http://localhost:8082/api/v1/looks?page=0&size=20
+
+### Rechercher les Looks par occasion
+GET http://localhost:8082/api/v1/looks?occasion=Casual
+
+### Créer une Routine — remplacer 1 par un vrai productId
+POST http://localhost:8082/api/v1/routines
+Content-Type: application/json
+
+{
+  "title": "Routine quotidienne",
+  "description": "Routine simple pour tous les jours.",
+  "routineType": "DAILY",
+  "instructions": "Étape 1 : préparer la tenue. Étape 2 : sélectionner les accessoires.",
+  "durationMinutes": 10,
+  "productIds": [1]
+}
+
+### Lister les Routines
+GET http://localhost:8082/api/v1/routines?page=0&size=20
+
+### Rechercher les Routines par type
+GET http://localhost:8082/api/v1/routines?type=DAILY

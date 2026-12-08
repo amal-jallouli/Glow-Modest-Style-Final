@@ -1,0 +1,311 @@
+openapi: 3.0.3
+
+info:
+  title: Favorites Service API
+  description: API de gestion des favoris et des avis produits
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8085
+    description: Serveur local
+
+tags:
+  - name: Favorites
+    description: Gestion des produits favoris
+  - name: Feedback
+    description: Gestion des avis et notes produits
+
+paths:
+
+  /api/v1/favorites/users/{userId}:
+    get:
+      tags:
+        - Favorites
+      summary: Récupérer les favoris d'un utilisateur
+      operationId: getFavoritesByUser
+      parameters:
+        - name: userId
+          in: path
+          description: Identifiant de l'utilisateur
+          required: true
+          schema:
+            type: integer
+            format: int64
+            example: 1
+      responses:
+        '200':
+          description: Liste des favoris
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Favorite'
+        '500':
+          description: Erreur interne du serveur
+
+  /api/v1/favorites:
+    post:
+      tags:
+        - Favorites
+      summary: Ajouter un produit aux favoris
+      operationId: addFavorite
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Favorite'
+      responses:
+        '201':
+          description: Favori créé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Favorite'
+        '400':
+          description: Données invalides
+        '409':
+          description: Le favori existe déjà
+        '500':
+          description: Erreur interne du serveur
+
+  /api/v1/favorites/users/{userId}/products/{productId}:
+    delete:
+      tags:
+        - Favorites
+      summary: Supprimer un produit des favoris
+      operationId: removeFavorite
+      parameters:
+        - name: userId
+          in: path
+          description: Identifiant de l'utilisateur
+          required: true
+          schema:
+            type: integer
+            format: int64
+            example: 1
+        - name: productId
+          in: path
+          description: Identifiant du produit
+          required: true
+          schema:
+            type: integer
+            format: int64
+            example: 101
+      responses:
+        '204':
+          description: Favori supprimé
+        '404':
+          description: Favori introuvable
+        '500':
+          description: Erreur interne du serveur
+
+  /api/v1/favorites/products/{productId}/feedback:
+    get:
+      tags:
+        - Feedback
+      summary: Récupérer les avis d'un produit
+      operationId: getFeedbackByProduct
+      parameters:
+        - name: productId
+          in: path
+          description: Identifiant du produit
+          required: true
+          schema:
+            type: integer
+            format: int64
+            example: 101
+      responses:
+        '200':
+          description: Liste des avis du produit
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Feedback'
+        '500':
+          description: Erreur interne du serveur
+
+  /api/v1/favorites/users/{userId}/feedback:
+    get:
+      tags:
+        - Feedback
+      summary: Récupérer les avis d'un utilisateur
+      operationId: getFeedbackByUser
+      parameters:
+        - name: userId
+          in: path
+          description: Identifiant de l'utilisateur
+          required: true
+          schema:
+            type: integer
+            format: int64
+            example: 1
+      responses:
+        '200':
+          description: Liste des avis de l'utilisateur
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Feedback'
+        '500':
+          description: Erreur interne du serveur
+
+  /api/v1/favorites/feedback:
+    post:
+      tags:
+        - Feedback
+      summary: Ajouter un avis produit
+      operationId: addFeedback
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Feedback'
+      responses:
+        '201':
+          description: Avis créé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Feedback'
+        '400':
+          description: Données invalides
+        '409':
+          description: Conflit
+        '500':
+          description: Erreur interne du serveur
+
+  /api/v1/favorites/feedback/{id}:
+    put:
+      tags:
+        - Feedback
+      summary: Modifier un avis
+      operationId: updateFeedback
+      parameters:
+        - name: id
+          in: path
+          description: Identifiant de l'avis
+          required: true
+          schema:
+            type: integer
+            format: int64
+            example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Feedback'
+      responses:
+        '200':
+          description: Avis modifié
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Feedback'
+        '400':
+          description: Données invalides
+        '404':
+          description: Avis introuvable
+        '500':
+          description: Erreur interne du serveur
+
+    delete:
+      tags:
+        - Feedback
+      summary: Supprimer un avis
+      operationId: deleteFeedback
+      parameters:
+        - name: id
+          in: path
+          description: Identifiant de l'avis
+          required: true
+          schema:
+            type: integer
+            format: int64
+            example: 1
+      responses:
+        '204':
+          description: Avis supprimé
+        '404':
+          description: Avis introuvable
+        '500':
+          description: Erreur interne du serveur
+
+components:
+
+  schemas:
+
+    Favorite:
+      type: object
+      required:
+        - userId
+        - productId
+      properties:
+        id:
+          type: integer
+          format: int64
+          readOnly: true
+          example: 1
+        userId:
+          type: integer
+          format: int64
+          example: 1
+        productId:
+          type: integer
+          format: int64
+          example: 101
+        createdAt:
+          type: string
+          format: date-time
+          readOnly: true
+
+    Feedback:
+      type: object
+      required:
+        - userId
+        - productId
+        - rating
+      properties:
+        id:
+          type: integer
+          format: int64
+          readOnly: true
+          example: 1
+        userId:
+          type: integer
+          format: int64
+          example: 1
+        productId:
+          type: integer
+          format: int64
+          example: 101
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+          example: 5
+        comment:
+          type: string
+          maxLength: 1000
+          example: Très bon produit.
+        createdAt:
+          type: string
+          format: date-time
+          readOnly: true
+
+    Error:
+      type: object
+      properties:
+        status:
+          type: integer
+          example: 400
+        message:
+          type: string
+          example: Requête invalide

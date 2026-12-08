@@ -1,0 +1,408 @@
+openapi: 3.0.3
+info:
+  title: Gateway — routes versionnées et adaptateurs gRPC
+  version: 1.0.0
+  description: Contrat REST v1. Les spécifications générées par /v3/api-docs permettent une vérification complémentaire. Les
+    routes proxy /api/v1/profiles, /api/v1/auth, /api/v1/catalog, /api/v1/favorites, /api/v1/plans et /api/v1/partner-store
+    correspondent aux contrats des services; voir docs/architecture/API.md.
+servers:
+- url: http://localhost:8087
+paths:
+  /api/v1/challenges:
+    get:
+      summary: Challenges actifs
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        '400':
+          description: Entrées invalides
+        default:
+          description: Erreur métier ou service indisponible
+      parameters:
+      - name: userId
+        in: query
+        required: false
+        schema:
+          type: string
+  /api/v1/challenges/{challengeId}/join:
+    post:
+      summary: Participer
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Entrées invalides
+        default:
+          description: Erreur métier ou service indisponible
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                userId:
+                  type: string
+              required:
+              - userId
+      parameters:
+      - name: challengeId
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/v1/challenges/{challengeId}/progress:
+    post:
+      summary: Progression (soumise aux règles serveur)
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Entrées invalides
+        default:
+          description: Erreur métier ou service indisponible
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                userId:
+                  type: string
+                progressIncrement:
+                  type: integer
+                  format: int64
+                proofNote:
+                  type: string
+      parameters:
+      - name: challengeId
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/v1/challenges/{challengeId}/progress-with-photos:
+    post:
+      summary: Soumettre preuve Gemini
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Entrées invalides
+        default:
+          description: Erreur métier ou service indisponible
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                userId:
+                  type: string
+                progressIncrement:
+                  type: integer
+                  format: int64
+                proofNote:
+                  type: string
+                photos:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+              required:
+              - userId
+              - photos
+      parameters:
+      - name: challengeId
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/v1/challenges/{challengeId}/photos:
+    get:
+      summary: Lister les preuves
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+        '400':
+          description: Entrées invalides
+        default:
+          description: Erreur métier ou service indisponible
+      parameters:
+      - name: challengeId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: userId
+        in: query
+        required: true
+        schema:
+          type: string
+  /api/v1/challenges/{challengeId}/photos/{photoId}:
+    get:
+      summary: Lire une photo
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '400':
+          description: Entrées invalides
+        default:
+          description: Erreur métier ou service indisponible
+      parameters:
+      - name: challengeId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: photoId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: userId
+        in: query
+        required: true
+        schema:
+          type: string
+  /api/v1/challenges/rewards/{userId}:
+    get:
+      summary: Récompenses
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Entrées invalides
+        default:
+          description: Erreur métier ou service indisponible
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/v1/challenges/leaderboard:
+    get:
+      summary: Classement en flux SSE
+      responses:
+        '200':
+          description: Succès
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        default:
+          description: Erreur métier ou service indisponible
+  /api/v1/assistant/chat:
+    post:
+      summary: Appel gRPC unaire
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Entrées invalides
+        default:
+          description: Erreur métier ou service indisponible
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                userId:
+                  type: string
+                message:
+                  type: string
+                language:
+                  type: string
+                stylePreference:
+                  type: string
+                budget:
+                  type: number
+                history:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      role:
+                        type: string
+                      text:
+                        type: string
+                favoriteColors:
+                  type: string
+                occasion:
+                  type: string
+                categories:
+                  type: array
+                  items:
+                    type: string
+                userName:
+                  type: string
+                conversationId:
+                  type: string
+              required:
+              - message
+  /api/v1/assistant/chat/stream:
+    post:
+      summary: Appel gRPC streaming
+      responses:
+        '200':
+          description: Succès
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        '400':
+          description: Entrées invalides
+        default:
+          description: Erreur métier ou service indisponible
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                userId:
+                  type: string
+                message:
+                  type: string
+                language:
+                  type: string
+                stylePreference:
+                  type: string
+                budget:
+                  type: number
+                history:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      role:
+                        type: string
+                      text:
+                        type: string
+                favoriteColors:
+                  type: string
+                occasion:
+                  type: string
+                categories:
+                  type: array
+                  items:
+                    type: string
+                userName:
+                  type: string
+                conversationId:
+                  type: string
+              required:
+              - message
+  /api/v1/beauty/scan:
+    post:
+      summary: Appel gRPC unaire
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Entrées invalides
+        default:
+          description: Erreur métier ou service indisponible
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                barcode:
+                  type: string
+                productName:
+                  type: string
+                ingredients:
+                  type: array
+                  items:
+                    type: string
+                skinType:
+                  type: string
+  /api/v1/beauty/scan/stream:
+    post:
+      summary: Appel gRPC streaming
+      responses:
+        '200':
+          description: Succès
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        '400':
+          description: Entrées invalides
+        default:
+          description: Erreur métier ou service indisponible
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                barcode:
+                  type: string
+                productName:
+                  type: string
+                ingredients:
+                  type: array
+                  items:
+                    type: string
+                skinType:
+                  type: string
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas: {}

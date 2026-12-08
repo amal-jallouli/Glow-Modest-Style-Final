@@ -1,0 +1,647 @@
+openapi: 3.0.1
+info:
+  title: Profile Service API
+  description: API REST de gestion des profils et des préférences utilisateurs (style, couleurs, budget) - Projet Glow & Modest
+    Style
+  contact:
+    name: Amina
+  version: 1.0.0
+servers:
+- url: http://localhost:8081
+  description: Generated server url
+tags:
+- name: Profiles
+  description: Gestion des profils et préférences utilisateurs
+paths:
+  /api/profiles/{id}:
+    get:
+      tags:
+      - Profiles
+      summary: Consulter un profil
+      description: Retourne les détails d'un profil à partir de son identifiant.
+      operationId: getProfile
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/Profile'
+    put:
+      tags:
+      - Profiles
+      summary: Modifier un profil
+      description: Met à jour les informations et préférences d'un profil existant.
+      operationId: updateProfile
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Profile'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/Profile'
+      security:
+      - bearerAuth: []
+    delete:
+      tags:
+      - Profiles
+      summary: Supprimer un profil
+      description: Supprime définitivement un profil.
+      operationId: deleteProfile
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '204':
+          description: OK
+      security:
+      - bearerAuth: []
+  /api/profiles:
+    get:
+      tags:
+      - Profiles
+      summary: Lister tous les profils
+      description: Retourne la liste complète de tous les profils enregistrés.
+      operationId: getAllProfiles
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Profile'
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - Profiles
+      summary: Créer un profil
+      description: Enregistre un nouveau profil avec ses préférences et son budget.
+      operationId: createProfile
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Profile'
+        required: true
+      responses:
+        '201':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/Profile'
+      security:
+      - bearerAuth: []
+  /api/auth/login:
+    post:
+      summary: Connexion commune
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          description: Entrées invalides
+        default:
+          description: Erreur métier ou service indisponible
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+  /api/auth/register:
+    post:
+      summary: Inscription cliente
+      responses:
+        '201':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          description: Entrées invalides
+        default:
+          description: Erreur métier ou service indisponible
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Signup'
+  /api/auth/me:
+    get:
+      summary: Compte connecté
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffView'
+        '401':
+          description: Authentification requise
+        '403':
+          description: Accès refusé
+        default:
+          description: Erreur métier ou service indisponible
+      security:
+      - bearerAuth: []
+  /api/auth/public/partners:
+    get:
+      summary: Boutiques actives
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                    slug:
+                      type: string
+        default:
+          description: Erreur métier ou service indisponible
+  /api/auth/users:
+    get:
+      summary: Liste administrative des comptes
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ManagedUser'
+        '401':
+          description: Authentification requise
+        '403':
+          description: Accès refusé
+        default:
+          description: Erreur métier ou service indisponible
+      security:
+      - bearerAuth: []
+  /api/auth/users/clients:
+    post:
+      summary: Créer une cliente
+      responses:
+        '201':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ManagedUser'
+        '401':
+          description: Authentification requise
+        '403':
+          description: Accès refusé
+        '400':
+          description: Entrées invalides
+        default:
+          description: Erreur métier ou service indisponible
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Signup'
+      security:
+      - bearerAuth: []
+  /api/auth/users/clients/{id}:
+    put:
+      summary: Modifier une cliente
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ManagedUser'
+        '401':
+          description: Authentification requise
+        '403':
+          description: Accès refusé
+        '400':
+          description: Entrées invalides
+        default:
+          description: Erreur métier ou service indisponible
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClientUpdate'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      security:
+      - bearerAuth: []
+  /api/auth/users/clients/{id}/status:
+    patch:
+      summary: Activer ou désactiver une cliente
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ManagedUser'
+        '401':
+          description: Authentification requise
+        '403':
+          description: Accès refusé
+        '400':
+          description: Entrées invalides
+        default:
+          description: Erreur métier ou service indisponible
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                active:
+                  type: boolean
+              required:
+              - active
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      security:
+      - bearerAuth: []
+  /api/auth/users/staff/{id}/status:
+    patch:
+      summary: Modifier statut professionnel
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ManagedUser'
+        '401':
+          description: Authentification requise
+        '403':
+          description: Accès refusé
+        '400':
+          description: Entrées invalides
+        default:
+          description: Erreur métier ou service indisponible
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                active:
+                  type: boolean
+              required:
+              - active
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      security:
+      - bearerAuth: []
+  /api/auth/partners:
+    get:
+      summary: Lister partenaires
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PartnerView'
+        '401':
+          description: Authentification requise
+        '403':
+          description: Accès refusé
+        default:
+          description: Erreur métier ou service indisponible
+      security:
+      - bearerAuth: []
+    post:
+      summary: Créer partenaire
+      responses:
+        '201':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartnerView'
+        '401':
+          description: Authentification requise
+        '403':
+          description: Accès refusé
+        '400':
+          description: Entrées invalides
+        default:
+          description: Erreur métier ou service indisponible
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PartnerRequest'
+      security:
+      - bearerAuth: []
+  /api/auth/partners/{slug}:
+    put:
+      summary: Modifier partenaire
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartnerView'
+        '401':
+          description: Authentification requise
+        '403':
+          description: Accès refusé
+        '400':
+          description: Entrées invalides
+        default:
+          description: Erreur métier ou service indisponible
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PartnerRequest'
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+      security:
+      - bearerAuth: []
+  /api/auth/partners/{slug}/account:
+    post:
+      summary: Créer ou modifier accès partenaire
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartnerView'
+        '401':
+          description: Authentification requise
+        '403':
+          description: Accès refusé
+        '400':
+          description: Entrées invalides
+        default:
+          description: Erreur métier ou service indisponible
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PartnerAccount'
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+      security:
+      - bearerAuth: []
+components:
+  schemas:
+    Profile:
+      required:
+      - budget
+      - email
+      - fullName
+      - stylePreference
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        fullName:
+          maxLength: 120
+          minLength: 0
+          type: string
+        email:
+          maxLength: 160
+          minLength: 0
+          type: string
+        stylePreference:
+          maxLength: 60
+          minLength: 0
+          type: string
+        favoriteColors:
+          maxLength: 200
+          minLength: 0
+          type: string
+        budget:
+          minimum: 0.0
+          exclusiveMinimum: false
+          type: number
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+          writeOnly: true
+      required:
+      - email
+      - password
+    StaffView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        fullName:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum:
+          - ADMIN
+          - PARTNER
+          - CLIENT
+        partnerSlug:
+          type: string
+          nullable: true
+    LoginResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+        user:
+          $ref: '#/components/schemas/StaffView'
+    Signup:
+      type: object
+      properties:
+        profile:
+          $ref: '#/components/schemas/Profile'
+        password:
+          type: string
+          minLength: 8
+          maxLength: 72
+          writeOnly: true
+      required:
+      - profile
+      - password
+    ManagedUser:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        fullName:
+          type: string
+        email:
+          type: string
+        accountType:
+          type: string
+        role:
+          type: string
+        partnerSlug:
+          type: string
+        active:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+    ClientUpdate:
+      type: object
+      properties:
+        fullName:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+          writeOnly: true
+      required:
+      - fullName
+      - email
+    PartnerRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: string
+        specialty:
+          type: string
+        active:
+          type: boolean
+      required:
+      - name
+      - slug
+      - specialty
+    PartnerView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: string
+        specialty:
+          type: string
+        active:
+          type: boolean
+        accountConfigured:
+          type: boolean
+        accountEmail:
+          type: string
+    PartnerAccount:
+      type: object
+      properties:
+        fullName:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+          minLength: 12
+          writeOnly: true
+      required:
+      - fullName
+      - email
+      - password
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

@@ -1,0 +1,153 @@
+server:
+  port: ${SERVER_PORT:8087}
+
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            connect-timeout: 3000
+            response-timeout: 60s
+          routes:
+            - id: v1-admin-challenges
+              uri: ${GLOW_CHALLENGES_SERVICE_URL:http://glow-challenges-service:8094}
+              predicates:
+                - Path=/api/v1/admin/challenges/participations
+              filters:
+                - RewritePath=/api/v1/admin/challenges/participations, /api/admin/challenges/participations
+
+            - id: v1-favorites
+              uri: ${FAVORITES_SERVICE_URL:http://favorites-service:8085}
+              predicates:
+                - Path=/api/v1/favorites/**
+              filters:
+                - RewritePath=/api/v1/favorites(?<seg>.*), /api/v1/favorites$\{seg}
+
+            - id: v1-catalog
+              uri: ${CATALOG_SERVICE_URL:http://catalog-service:8082}
+              predicates:
+                - Path=/api/v1/catalog/**
+              filters:
+                - RewritePath=/api/v1/catalog/(?<seg>.*), /api/v1/$\{seg}
+
+            - id: v1-auth
+              uri: ${PROFILE_SERVICE_URL:http://profile-service:8081}
+              predicates:
+                - Path=/api/v1/auth/**
+              filters:
+                - RewritePath=/api/v1/auth(?<seg>.*), /api/auth$\{seg}
+
+            - id: v1-profile
+              uri: ${PROFILE_SERVICE_URL:http://profile-service:8081}
+              predicates:
+                - Path=/api/v1/profiles/**
+              filters:
+                - RewritePath=/api/v1/profiles(?<seg>.*), /api/profiles$\{seg}
+
+            - id: profile-service
+              uri: ${PROFILE_SERVICE_URL:http://profile-service:8081}
+              predicates:
+                - Path=/api/profiles/**
+
+            - id: backoffice-auth-service
+              uri: ${PROFILE_SERVICE_URL:http://profile-service:8081}
+              predicates:
+                - Path=/api/auth/**
+
+            # /api/catalog/products -> /api/v1/products (idem looks, routines)
+            - id: catalog-service
+              uri: ${CATALOG_SERVICE_URL:http://catalog-service:8082}
+              predicates:
+                - Path=/api/catalog/**
+              filters:
+                - RewritePath=/api/catalog/(?<seg>.*), /api/v1/$\{seg}
+
+            # /api/favorites/** -> /api/v1/favorites/**
+            - id: favorites-service
+              uri: ${FAVORITES_SERVICE_URL:http://favorites-service:8085}
+              predicates:
+                - Path=/api/favorites/**
+              filters:
+                - RewritePath=/api/favorites(?<seg>.*), /api/v1/favorites$\{seg}
+
+            # Avantages Glow : API interne de Challenges exposée via le Gateway.
+            - id: glow-challenges-benefits
+              uri: ${GLOW_CHALLENGES_SERVICE_URL:http://glow-challenges-service:8094}
+              predicates:
+                - Path=/api/v1/benefits/**
+              filters:
+                - RewritePath=/api/v1/benefits/(?<seg>.*), /internal/benefits/$\{seg}
+
+            # Suivi administratif des participations (autorisation vérifiée par Profile Service).
+            - id: admin-challenge-participations
+              uri: ${GLOW_CHALLENGES_SERVICE_URL:http://glow-challenges-service:8094}
+              predicates:
+                - Path=/api/admin/challenges/participations
+
+            # Gestion de stock réservée aux comptes professionnels ; la vérification publique reste SOAP.
+            - id: partner-store-stock
+              uri: ${PARTNER_STORE_SERVICE_URL:http://partner-store-service:8086}
+              predicates:
+                - Path=/api/v1/stock,/api/v1/stock/**
+
+            # Partner Store REST : vérifie et calcule les avantages Smart Shopper.
+            - id: partner-store-discounts
+              uri: ${PARTNER_STORE_SERVICE_URL:http://partner-store-service:8086}
+              predicates:
+                - Path=/api/v1/partner-store/**
+
+            # Planner REST: forwards the OpenAPI paths without rewriting them.
+            - id: planner-service
+              uri: ${PLANNER_SERVICE_URL:http://planner-service:8083}
+              predicates:
+                - Path=/api/v1/plans/**
+
+            # /api/partners/** -> /ws/** (endpoint SOAP)
+            - id: partner-store-service
+              uri: ${PARTNER_STORE_SERVICE_URL:http://partner-store-service:8086}
+              predicates:
+                - Path=/api/partners/**
+              filters:
+                - RewritePath=/api/partners/?(?<seg>.*), /ws/$\{seg}
+                - PreserveHostHeader
+
+            # The SOAP WSDL advertises /ws as its operation endpoint.
+            - id: partner-store-soap-endpoint
+              uri: ${PARTNER_STORE_SERVICE_URL:http://partner-store-service:8086}
+              predicates:
+                - Path=/ws,/ws/**
+              filters:
+                - PreserveHostHeader
+
+            # recommendation-service : retiré volontairement.
+            # Il expose du gRPC (9090), pas de HTTP : cette route ne peut pas fonctionner.
+            # Il est appelé uniquement par le planner.
+
+# Clients gRPC des quatre nouveaux microservices. En Docker, les hostnames sont les noms des services Compose.
+glow:
+  jwt:
+    secret: ${GLOW_JWT_SECRET}
+  grpc:
+    assistant:
+      host: ${ASSISTANT_GRPC_HOST:localhost}
+      port: ${ASSISTANT_GRPC_PORT:9091}
+    beauty-scanner:
+      host: ${BEAUTY_SCANNER_GRPC_HOST:localhost}
+      port: ${BEAUTY_SCANNER_GRPC_PORT:9093}
+    glow-challenges:
+      host: ${GLOW_CHALLENGES_GRPC_HOST:localhost}
+      port: ${GLOW_CHALLENGES_GRPC_PORT:9094}
+
+# Swagger/OpenAPI du Gateway : documente les nouveaux endpoints REST qui appellent gRPC.
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+    operations-sorter: method

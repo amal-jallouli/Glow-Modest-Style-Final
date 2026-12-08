@@ -1,0 +1,111 @@
+openapi: 3.0.3
+info:
+  title: Glow Challenges — administration et avantages
+  version: 1.0.0
+  description: Contrat REST v1. Les spécifications générées par /v3/api-docs permettent une vérification complémentaire.
+servers:
+- url: http://localhost:8094
+paths:
+  /api/admin/challenges/participations:
+    get:
+      summary: Liste administrative des participations
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    userId:
+                      type: string
+                    displayName:
+                      type: string
+                    challengeId:
+                      type: string
+                    title:
+                      type: string
+                    category:
+                      type: string
+                    progress:
+                      type: integer
+                      format: int64
+                    target:
+                      type: integer
+                      format: int64
+                    completed:
+                      type: boolean
+                    startDate:
+                      type: string
+                    endDate:
+                      type: string
+                    updatedAt:
+                      type: string
+                      format: date-time
+                    photoCount:
+                      type: integer
+                      format: int64
+        '401':
+          description: Authentification requise
+        '403':
+          description: Accès refusé
+        default:
+          description: Erreur métier ou service indisponible
+      security:
+      - bearerAuth: []
+    delete:
+      summary: Supprimer participation et révoquer récompense
+      responses:
+        '204':
+          description: Succès
+        '401':
+          description: Authentification requise
+        '403':
+          description: Accès refusé
+        '400':
+          description: Entrées invalides
+        default:
+          description: Erreur métier ou service indisponible
+      parameters:
+      - name: userId
+        in: query
+        required: true
+        schema:
+          type: string
+      - name: challengeId
+        in: query
+        required: true
+        schema:
+          type: string
+      security:
+      - bearerAuth: []
+  /internal/benefits/{userId}:
+    get:
+      summary: Avantages métier internes
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '400':
+          description: Entrées invalides
+        default:
+          description: Erreur métier ou service indisponible
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas: {}

@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: assistant-service
+server:
+  port: ${HTTP_PORT:8091}
+grpc:
+  server:
+    port: ${GRPC_PORT:9091}
+    reflection-service-enabled: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+# Assistant Glow : génération des réponses par l'API Gemini (Google AI Studio).
+# Sans GEMINI_API_KEY, le service reste fonctionnel grâce au moteur à règles local.
+glow:
+  assistant:
+    catalog-url: ${CATALOG_URL:http://localhost:8082}
+    gemini:
+      api-key: ${GEMINI_API_KEY:}
+      model: ${GEMINI_MODEL:gemini-flash-latest}
+      base-url: ${GEMINI_BASE_URL:https://generativelanguage.googleapis.com/v1beta}
+      timeout-seconds: ${GEMINI_TIMEOUT_SECONDS:60}
+      temperature: ${GEMINI_TEMPERATURE:0.7}
+      max-output-tokens: ${GEMINI_MAX_OUTPUT_TOKENS:2048}

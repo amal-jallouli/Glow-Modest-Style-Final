@@ -1,0 +1,124 @@
+# =====================================================================
+#  Look & Routine Planner - configuration externalisee
+#  Toutes les valeurs ont un defaut pour le dev local et sont
+#  surchargees par variables d'environnement (docker-compose / .env).
+# =====================================================================
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: always
+
+spring:
+  application:
+    name: planner-service
+
+  # ---------- planner_db (PostgreSQL dediee au Planner) ----------
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/planner_db}
+    username: ${SPRING_DATASOURCE_USERNAME:planner}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:5}
+      connection-timeout: 10000
+
+  jpa:
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:update}
+    open-in-view: false
+    show-sql: ${JPA_SHOW_SQL:false}
+    properties:
+      hibernate:
+        format_sql: true
+
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+
+# ---------- Services appeles par le Planner ----------
+planner:
+  clients:
+    # REST - Profile Service (Amina)
+    profile:
+      base-url: ${PROFILE_SERVICE_URL:http://localhost:8081}
+      connect-timeout: ${REST_CONNECT_TIMEOUT:2s}
+      read-timeout: ${REST_READ_TIMEOUT:3s}
+    # REST - Catalog Service (Mariem)
+    catalog:
+      base-url: ${CATALOG_SERVICE_URL:http://localhost:8082}
+      connect-timeout: ${REST_CONNECT_TIMEOUT:2s}
+      read-timeout: ${REST_READ_TIMEOUT:3s}
+    # REST interne - Glow Challenges : vérification autoritaire des privilèges acquis
+    challenges:
+      base-url: ${GLOW_CHALLENGES_SERVICE_URL:http://localhost:8094}
+      connect-timeout: ${REST_CONNECT_TIMEOUT:2s}
+      read-timeout: ${REST_READ_TIMEOUT:3s}
+    # REST - Favorites & Feedback Service (Hadil)
+    favorites:
+      base-url: ${FAVORITES_SERVICE_URL:http://localhost:8085}
+      connect-timeout: ${REST_CONNECT_TIMEOUT:2s}
+      read-timeout: ${REST_READ_TIMEOUT:3s}
+    # gRPC - Recommendation Service (Molka) - contrat recommendation/v1
+    recommendation:
+      host: ${RECOMMENDATION_GRPC_HOST:localhost}
+      port: ${RECOMMENDATION_GRPC_PORT:9090}
+      deadline: ${RECOMMENDATION_GRPC_DEADLINE:3s}
+      # tout le catalogue est classe : le Planner a besoin de chaque categorie pour composer la tenue
+      limit: ${RECOMMENDATION_LIMIT:100}
+    # SOAP - Partner Store Service (Ahlem)
+    partner-store:
+      url: ${PARTNER_STORE_SOAP_URL:http://localhost:8086/ws}
+      connect-timeout: ${SOAP_CONNECT_TIMEOUT:2s}
+      read-timeout: ${SOAP_READ_TIMEOUT:3s}
+  generation:
+    max-looks: ${PLANNER_MAX_LOOKS:3}
+    # hijab + haut + bas (ou robe/abaya) + sac, et eventuellement une touche beaute
+    max-look-items: ${PLANNER_MAX_LOOK_ITEMS:5}
+    max-alternatives: ${PLANNER_MAX_ALTERNATIVES:2}
+
+# Si le TP utilise net.devh grpc-client-spring-boot-starter (@GrpcClient("recommendation"))
+grpc:
+  client:
+    recommendation:
+      address: static://${RECOMMENDATION_GRPC_HOST:localhost}:${RECOMMENDATION_GRPC_PORT:9090}
+      negotiation-type: plaintext
+
+# Retry gRPC implemented directly in RecommendationClient; fallback in PlannerService.
+
+# ---------- OpenAPI / Swagger (springdoc) ----------
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+# ---------- Actuator (supervision) ----------
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: Look & Routine Planner
+    owner: Amal
+    style: REST (+ clients REST / gRPC / SOAP)
+
+# ---------- Logs sur stdout uniquement ----------
+logging:
+  level:
+    root: INFO
+    tn.iit.glow.planner: ${PLANNER_LOG_LEVEL:DEBUG}
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} %-5level [%thread] %logger{36} - %msg%n"

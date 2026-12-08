@@ -1,0 +1,17 @@
+.glow-pagination { display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap; padding:17px 4px; color:#876e7d; font-size:12px; }
+.glow-pagination-actions { display:flex; align-items:center; gap:10px; }
+.glow-pagination button { border:1px solid #e8dce2; background:#fff; color:#714b61; border-radius:9px; padding:8px 13px; cursor:pointer; font:inherit; }
+.glow-pagination button:hover:not(:disabled) { background:#faf0f5; }
+.glow-pagination button:disabled { opacity:.45; cursor:not-allowed; }
+
+
+/* Réserve l'espace du bouton flottant Parler à Glow */
+.glow-pagination.catalog-pagination {
+  padding-right: 120px;
+}
+
+@media (max-width: 760px) {
+  .glow-pagination.catalog-pagination {
+    padding-right: 4px;
+  }
+}

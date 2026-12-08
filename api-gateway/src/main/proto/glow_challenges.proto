@@ -1,0 +1,49 @@
+syntax = "proto3";
+package glow.challenges.v1;
+option java_multiple_files = true;
+option java_package = "tn.iit.glow.challenges.grpc";
+option java_outer_classname = "GlowChallengesProto";
+
+service GlowChallengesService {
+  rpc ListActiveChallenges (ListChallengesRequest) returns (ListChallengesResponse);
+  rpc JoinChallenge (JoinChallengeRequest) returns (ParticipationResponse);
+  rpc SubmitProgress (SubmitProgressRequest) returns (ParticipationResponse);
+  rpc ListParticipationPhotos (ListParticipationPhotosRequest) returns (ListParticipationPhotosResponse);
+  rpc GetParticipationPhoto (GetParticipationPhotoRequest) returns (ParticipationPhotoData);
+  rpc GetMyRewards (UserRequest) returns (RewardsResponse);
+  // Server-streaming: le classement est transmis ligne par ligne.
+  rpc StreamLeaderboard (LeaderboardRequest) returns (stream LeaderboardEntry);
+}
+message ListChallengesRequest { string user_id = 1; }
+message Challenge {
+  string challenge_id = 1; string title = 2; string description = 3;
+  string category = 4; int32 target = 5; int32 points_reward = 6;
+  string start_date = 7; string end_date = 8; string badge_name = 9;
+  int32 current_progress = 10; bool joined = 11;
+}
+message ListChallengesResponse { repeated Challenge challenges = 1; }
+message JoinChallengeRequest { string user_id = 1; string challenge_id = 2; }
+message SubmitProgressRequest {
+  string user_id = 1; string challenge_id = 2; int32 progress_increment = 3;
+  string proof_note = 4;
+  repeated ChallengePhoto photos = 5;
+}
+message ChallengePhoto { string file_name = 1; string content_type = 2; bytes content = 3; }
+message ListParticipationPhotosRequest { string user_id = 1; string challenge_id = 2; }
+message ParticipationPhotoMetadata { int64 photo_id = 1; string file_name = 2; string content_type = 3; int64 file_size = 4; string created_at = 5; }
+message ListParticipationPhotosResponse { repeated ParticipationPhotoMetadata photos = 1; }
+message GetParticipationPhotoRequest { string user_id = 1; string challenge_id = 2; int64 photo_id = 3; }
+message ParticipationPhotoData { string file_name = 1; string content_type = 2; bytes content = 3; }
+message ParticipationResponse {
+  bool success = 1; string message = 2; int32 current_progress = 3;
+  bool completed = 4; int32 points_awarded = 5; string badge_unlocked = 6;
+}
+message UserRequest { string user_id = 1; }
+message RewardsResponse {
+  string user_id = 1; int32 total_points = 2; repeated string badges = 3;
+}
+message LeaderboardRequest { int32 limit = 1; }
+message LeaderboardEntry {
+  int32 rank = 1; string user_id = 2; int32 points = 3;
+  string display_name = 4;
+}

@@ -1,0 +1,34 @@
+syntax = "proto3";
+package glow.beautyscanner.v1;
+option java_multiple_files = true;
+option java_package = "tn.iit.glow.beautyscanner.grpc";
+option java_outer_classname = "BeautyScannerProto";
+
+service BeautyScannerService {
+  // Analyse un code-barres de démonstration ou une liste INCI fournie par le client.
+  rpc AnalyzeProduct (AnalyzeProductRequest) returns (ProductAnalysisResponse);
+  // Server-streaming : envoie l'analyse de chaque ingrédient séparément.
+  rpc StreamIngredientAnalysis (AnalyzeProductRequest) returns (stream IngredientAnalysis);
+}
+
+message AnalyzeProductRequest {
+  string barcode = 1;
+  string product_name = 2;
+  repeated string ingredients = 3;
+  string skin_type = 4;
+}
+message IngredientAnalysis {
+  string ingredient = 1;
+  double screening_score = 2;
+  string assessment = 3;
+  string explanation = 4;
+}
+message ProductAnalysisResponse {
+  string barcode = 1;
+  string product_name = 2;
+  string source = 3;
+  double average_screening_score = 4;
+  string overall_assessment = 5;
+  repeated IngredientAnalysis ingredients = 6;
+  string disclaimer = 7;
+}

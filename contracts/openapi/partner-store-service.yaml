@@ -1,0 +1,541 @@
+openapi: 3.0.3
+info:
+  title: Partner Store — stock, remises et commandes
+  version: 1.0.0
+  description: Contrat REST v1. Les spécifications générées par /v3/api-docs permettent une vérification complémentaire.
+servers:
+- url: http://localhost:8086
+paths:
+  /api/v1/stock:
+    get:
+      summary: Lister les stocks autorisés
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Stock'
+        '401':
+          description: Authentification requise
+        '403':
+          description: Accès refusé
+        default:
+          description: Erreur métier ou service indisponible
+      security:
+      - bearerAuth: []
+  /api/v1/stock/{productId}:
+    put:
+      summary: Mettre à jour le stock
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Stock'
+        '401':
+          description: Authentification requise
+        '403':
+          description: Accès refusé
+        '400':
+          description: Entrées invalides
+        default:
+          description: Erreur métier ou service indisponible
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                quantity:
+                  type: integer
+                  minimum: 0
+                partnerSlug:
+                  type: string
+              required:
+              - quantity
+      parameters:
+      - name: productId
+        in: path
+        required: true
+        schema:
+          type: string
+      security:
+      - bearerAuth: []
+  /api/v1/partner-store/discounts/{userId}:
+    get:
+      summary: Offre disponible
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  eligible:
+                    type: boolean
+                  discountPercent:
+                    type: integer
+                    format: int64
+                  couponCode:
+                    type: string
+                  minimumSubtotal:
+                    type: number
+                  maximumDiscount:
+                    type: number
+                  message:
+                    type: string
+        '400':
+          description: Entrées invalides
+        default:
+          description: Erreur métier ou service indisponible
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+  /api/v1/partner-store/discounts/quote:
+    post:
+      summary: Calculer réduction panier
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Quote'
+        '400':
+          description: Entrées invalides
+        default:
+          description: Erreur métier ou service indisponible
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                userId:
+                  type: string
+                subtotal:
+                  type: number
+                couponCode:
+                  type: string
+              required:
+              - userId
+              - subtotal
+              - couponCode
+  /api/v1/partner-store/discounts/product-quote:
+    post:
+      summary: Calculer réduction produit
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  valid:
+                    type: boolean
+                  userId:
+                    type: string
+                  couponCode:
+                    type: string
+                  productId:
+                    type: integer
+                    format: int64
+                  productName:
+                    type: string
+                  partnerSlug:
+                    type: string
+                  discountPercent:
+                    type: integer
+                    format: int64
+                  quantity:
+                    type: integer
+                    format: int64
+                  discountedQuantity:
+                    type: integer
+                    format: int64
+                  unitPrice:
+                    type: number
+                  subtotal:
+                    type: number
+                  discountAmount:
+                    type: number
+                  finalAmount:
+                    type: number
+                  message:
+                    type: string
+        '400':
+          description: Entrées invalides
+        default:
+          description: Erreur métier ou service indisponible
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                userId:
+                  type: string
+                productId:
+                  type: integer
+                  format: int64
+                quantity:
+                  type: integer
+                  format: int64
+                couponCode:
+                  type: string
+              required:
+              - userId
+              - productId
+              - quantity
+              - couponCode
+  /api/v1/partner-store/payments/initiate:
+    post:
+      summary: Préparer commande et vérifier stock/coupon
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '401':
+          description: Authentification requise
+        '403':
+          description: Accès refusé
+        '400':
+          description: Entrées invalides
+        default:
+          description: Erreur métier ou service indisponible
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Checkout'
+      security:
+      - bearerAuth: []
+  /api/v1/partner-store/payments/{orderId}/simulate-success:
+    post:
+      summary: Confirmer le paiement simulé
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '401':
+          description: Authentification requise
+        '403':
+          description: Accès refusé
+        '400':
+          description: Entrées invalides
+        default:
+          description: Erreur métier ou service indisponible
+      parameters:
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: userId
+        in: query
+        required: true
+        schema:
+          type: string
+      security:
+      - bearerAuth: []
+  /api/v1/partner-store/payments/{orderId}/status:
+    get:
+      summary: Consulter le paiement
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '401':
+          description: Authentification requise
+        '403':
+          description: Accès refusé
+        '400':
+          description: Entrées invalides
+        default:
+          description: Erreur métier ou service indisponible
+      parameters:
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: userId
+        in: query
+        required: true
+        schema:
+          type: string
+      security:
+      - bearerAuth: []
+  /api/v1/partner-store/admin/orders:
+    get:
+      summary: Lister les commandes non archivées
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Order'
+        '401':
+          description: Authentification requise
+        '403':
+          description: Accès refusé
+        default:
+          description: Erreur métier ou service indisponible
+      security:
+      - bearerAuth: []
+  /api/v1/partner-store/admin/orders/{id}:
+    get:
+      summary: Détail commande
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderDetail'
+        '401':
+          description: Authentification requise
+        '403':
+          description: Accès refusé
+        '400':
+          description: Entrées invalides
+        default:
+          description: Erreur métier ou service indisponible
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      security:
+      - bearerAuth: []
+    delete:
+      summary: Archiver commande
+      responses:
+        '204':
+          description: Succès
+        '401':
+          description: Authentification requise
+        '403':
+          description: Accès refusé
+        '400':
+          description: Entrées invalides
+        default:
+          description: Erreur métier ou service indisponible
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      security:
+      - bearerAuth: []
+  /api/v1/partner-store/admin/orders/{id}/validate:
+    post:
+      summary: Validation administrative
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '401':
+          description: Authentification requise
+        '403':
+          description: Accès refusé
+        '400':
+          description: Entrées invalides
+        default:
+          description: Erreur métier ou service indisponible
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      security:
+      - bearerAuth: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Stock:
+      type: object
+      properties:
+        productId:
+          type: string
+        quantity:
+          type: integer
+          format: int64
+        storeName:
+          type: string
+        partnerSlug:
+          type: string
+        updatedAt:
+          type: string
+          format: date-time
+    CheckoutLine:
+      type: object
+      properties:
+        productId:
+          type: integer
+          format: int64
+        quantity:
+          type: integer
+          format: int64
+        couponCode:
+          type: string
+      required:
+      - productId
+      - quantity
+    Checkout:
+      type: object
+      properties:
+        userId:
+          type: string
+        fullName:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        deliveryAddress:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CheckoutLine'
+        promoCode:
+          type: string
+      required:
+      - userId
+      - fullName
+      - email
+      - phone
+      - deliveryAddress
+      - items
+    Payment:
+      type: object
+      properties:
+        orderId:
+          type: string
+        totalAmount:
+          type: number
+        currency:
+          type: string
+        message:
+          type: string
+        status:
+          type: string
+        payUrl:
+          type: string
+    Quote:
+      type: object
+      properties:
+        valid:
+          type: boolean
+        userId:
+          type: string
+        couponCode:
+          type: string
+        discountPercent:
+          type: integer
+          format: int64
+        subtotal:
+          type: number
+        discountAmount:
+          type: number
+        finalAmount:
+          type: number
+        maximumDiscount:
+          type: number
+        message:
+          type: string
+    Order:
+      type: object
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        customerName:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        deliveryAddress:
+          type: string
+        totalAmount:
+          type: number
+        currency:
+          type: string
+        paymentStatus:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        adminValidatedAt:
+          type: string
+          format: date-time
+    OrderDetail:
+      type: object
+      properties:
+        order:
+          $ref: '#/components/schemas/Order'
+        subtotal:
+          type: number
+        discountAmount:
+          type: number
+        basketCouponCode:
+          type: string
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              productId:
+                type: integer
+                format: int64
+              productName:
+                type: string
+              partnerSlug:
+                type: string
+              quantity:
+                type: integer
+                format: int64
+              unitPrice:
+                type: number
+              discountAmount:
+                type: number
+              couponCode:
+                type: string

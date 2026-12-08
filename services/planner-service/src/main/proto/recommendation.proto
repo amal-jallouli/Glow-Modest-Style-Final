@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+package glow.recommendation.v1;
+
+option java_multiple_files = true;
+option java_package = "tn.iit.glow.recommendation.grpc";
+
+service RecommendationService {
+  rpc RankProducts (RankRequest) returns (RankResponse);
+  rpc StreamRecommendations (RankRequest) returns (stream Recommendation);
+}
+
+message Criteria {
+  string style = 1;
+  repeated string colors = 2;
+  string occasion = 3;
+  double max_budget = 4;
+}
+
+message RankRequest {
+  Criteria criteria = 1;
+  int32 limit = 2;
+}
+
+message Recommendation {
+  string product_id = 1;
+  string name = 2;
+  string category = 3;
+  double price = 4;
+  double score = 5;
+  int32 rank = 6;
+  bool is_alternative = 7;
+  string reason = 8;
+}
+
+message RankResponse {
+  repeated Recommendation recommendations = 1;
+}

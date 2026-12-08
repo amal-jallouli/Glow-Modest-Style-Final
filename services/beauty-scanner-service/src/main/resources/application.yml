@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: beauty-scanner-service
+
+server:
+  port: ${HTTP_PORT:8093}
+
+grpc:
+  server:
+    port: ${GRPC_PORT:9093}
+    reflection-service-enabled: true
+
+openbeautyfacts:
+  base-url: ${OPENBEAUTYFACTS_BASE_URL:https://world.openbeautyfacts.org}
+  timeout-ms: ${OPENBEAUTYFACTS_TIMEOUT_MS:5000}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

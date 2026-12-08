@@ -1,0 +1,153 @@
+/* Le back-office reprend les composants, couleurs et proportions du shell client. */
+.backoffice-app-shell {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+}
+.backoffice-main-shell { min-width: 0; }
+.backoffice-main-content { padding-top: 30px; padding-bottom: 54px; }
+.backoffice-page-heading { margin-bottom: 24px; }
+.backoffice-page-heading h1 { margin: 5px 0 7px; font: 500 clamp(25px, 2.2vw, 34px)/1.2 var(--serif); color: #583d4b; }
+.backoffice-page-heading p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.backoffice-role-pill { border-radius: 999px; padding: 7px 10px; background: var(--rose-light); color: var(--rose-dark); font-size: 9px; font-weight: 800; letter-spacing: 1px; white-space: nowrap; }
+.backoffice-overview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 13px; margin: 0 0 22px; }
+.backoffice-overview-card { display: flex; flex-direction: column; min-height: 112px; padding: 17px 19px; border-radius: 16px; }
+.backoffice-overview-card > span { color: var(--muted); font-size: 10px; }
+.backoffice-overview-card strong { margin: 4px 0 2px; color: #624555; font: 500 29px/1.2 var(--serif); }
+.backoffice-overview-card small { color: #a28d96; font-size: 9px; }
+.backoffice-section { padding: 23px; border-radius: 19px; margin-bottom: 20px; }
+.backoffice-section-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 19px; }
+.backoffice-section-head h2 { margin: 4px 0 5px; color: #614656; font: 500 24px/1.2 var(--serif); }
+.backoffice-section-head p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+.backoffice-form { display: grid; gap: 14px; padding: 18px; border-radius: 15px; margin: 18px 0 22px; }
+.backoffice-form.panel-soft, .panel-soft { background: #fcf8f8; border: 1px solid #f0e5e9; }
+.backoffice-form-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.backoffice-form-title h3 { margin: 0; color: #694a5b; font: 500 19px var(--serif); }
+.backoffice-form label, .backoffice-account-form label { display: grid; gap: 7px; color: #806b75; font-size: 10px; font-weight: 650; }
+.backoffice-form input, .backoffice-form select, .backoffice-form textarea, .backoffice-account-form input {
+  width: 100%; min-width: 0; border: 1px solid var(--line); border-radius: 9px; padding: 10px 11px;
+  background: #fff; color: var(--ink); font: inherit; font-size: 11px; outline: none;
+}
+.backoffice-form input:focus, .backoffice-form select:focus, .backoffice-form textarea:focus, .backoffice-account-form input:focus {
+  border-color: #bd8aa0; box-shadow: 0 0 0 3px #b95f7b18;
+}
+.backoffice-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+.backoffice-form-grid .wide { grid-column: 1 / -1; }
+.backoffice-form-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 9px; }
+.backoffice-checkbox { display: flex !important; align-items: center; gap: 8px !important; }
+.backoffice-checkbox input { width: auto; }
+.backoffice-table-wrap { width: 100%; overflow: auto; border: 1px solid #f0e8ec; border-radius: 13px; }
+.backoffice-table { width: 100%; border-collapse: collapse; font-size: 11px; min-width: 760px; }
+.backoffice-table th { padding: 13px 12px; background: #fbf7f7; color: #a18791; text-align: left; font-size: 9px; text-transform: uppercase; letter-spacing: .7px; white-space: nowrap; }
+.backoffice-table td { padding: 12px; border-top: 1px solid #f1e9ed; color: #745f69; vertical-align: middle; }
+.backoffice-product-cell, .backoffice-user-cell { display: flex; align-items: center; gap: 10px; min-width: 190px; }
+.backoffice-product-cell img, .backoffice-product-placeholder { width: 45px; height: 52px; object-fit: cover; border-radius: 9px; background: #f3e9ed; flex-shrink: 0; }
+.backoffice-product-placeholder { display: grid; place-items: center; color: #a8758e; font: 20px var(--serif); }
+.backoffice-product-cell strong, .backoffice-product-cell small, .backoffice-user-cell strong, .backoffice-user-cell small { display: block; }
+.backoffice-product-cell strong, .backoffice-user-cell strong { color: #5c4350; font-size: 11px; }
+.backoffice-product-cell small, .backoffice-user-cell small { margin-top: 4px; color: #a48e98; font-size: 9px; }
+.backoffice-partner-chip { display: inline-flex; align-items: center; gap: 5px; background: #f8edf1; color: #87586e; padding: 6px 9px; border-radius: 999px; white-space: nowrap; font-size: 9px; }
+.backoffice-unassigned { color: #a34d58; font-size: 9px; }
+.backoffice-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.backoffice-actions button, .backoffice-table-action { border: 1px solid #eadde3; background: white; color: #775a69; border-radius: 8px; padding: 7px 9px; cursor: pointer; font-size: 9px; white-space: nowrap; }
+.backoffice-actions button:hover, .backoffice-table-action:hover { border-color: #c79aac; background: #fdf8fa; }
+.backoffice-actions button.danger { color: #a34d58; }
+.backoffice-actions button:disabled, .backoffice-table-action:disabled { opacity: .45; cursor: not-allowed; }
+.backoffice-partner-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+.backoffice-partner-card { border-radius: 15px; padding: 16px; }
+.backoffice-partner-mark { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 13px; background: #f3e8ed; color: #78576a; font: 17px var(--serif); }
+.backoffice-partner-title { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-top: 12px; }
+.backoffice-partner-title h3 { margin: 0; color: #634656; font: 500 18px var(--serif); }
+.backoffice-partner-title span:not(.status-active):not(.status-inactive) { display: block; color: #a08792; font-size: 9px; margin-top: 5px; }
+.status-active, .status-inactive, .status-low { display: inline-block; white-space: nowrap; border-radius: 20px; padding: 5px 8px; background: #eaf4ed; color: #4d7b5a; font-size: 9px; }
+.status-inactive { background: #f6e8e8; color: #a35454; }
+.status-low { background: #fff3dc; color: #956b20; }
+.backoffice-partner-card > p { color: #927e88; font-size: 10px; line-height: 1.55; min-height: 32px; }
+.backoffice-partner-metrics { display: flex; gap: 14px; padding: 11px 0; border-top: 1px solid #eee4e8; color: #997f8b; font-size: 9px; }
+.backoffice-partner-metrics strong { color: #684a59; font-size: 14px; margin-right: 4px; }
+.backoffice-account-status { margin: 10px 0; color: #927b87; font-size: 9px; }
+.backoffice-account-form { display: grid; gap: 10px; margin-top: 13px; padding-top: 13px; border-top: 1px solid #eee4e8; }
+.backoffice-account-form small { color: #99848e; font-size: 9px; line-height: 1.5; }
+.backoffice-account-form .button { width: 100%; }
+.backoffice-user-cell .avatar { width: 31px; height: 31px; font-size: 12px; }
+.backoffice-quantity-input { width: 92px; border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 8px; color: var(--ink); font: inherit; font-size: 11px; }
+.backoffice-empty { padding: 34px; text-align: center; border: 1px dashed #eadde3; border-radius: 13px; color: #9d8792; font-size: 11px; }
+.backoffice-error, .backoffice-notice { padding: 11px 14px; border-radius: 11px; margin: 12px 0 17px; font-size: 11px; }
+.backoffice-error { background: #fff0ef; color: #a34848; }
+.backoffice-notice { background: #eef6ef; color: #4e7959; display: flex; justify-content: space-between; gap: 12px; }
+.backoffice-notice button { border: 0; background: transparent; color: inherit; cursor: pointer; }
+.backoffice-footer { text-align: center; color: #ae9ba3; font-size: 9px; padding: 26px 0 0; }
+.backoffice-login-page, .backoffice-loading { min-height: 100vh; display: grid; place-items: center; background: var(--bg); padding: 24px; color: var(--ink); }
+.backoffice-login-card { width: min(100%, 450px); padding: 32px; border-radius: 22px; }
+.backoffice-login-brand { margin: 20px 0 14px; }
+.backoffice-login-brand strong { font-size: 27px; }
+.backoffice-login-card h1 { margin: 8px 0; color: #593b4b; font: 500 29px/1.2 var(--serif); }
+.backoffice-login-card p { color: var(--muted); font-size: 12px; line-height: 1.6; margin: 0 0 20px; }
+.backoffice-login-card form { display: grid; gap: 13px; }
+.backoffice-login-card label { display: grid; gap: 7px; color: #806b75; font-size: 10px; font-weight: 650; }
+.backoffice-login-card input { width: 100%; border: 1px solid var(--line); border-radius: 9px; padding: 11px; color: var(--ink); font: inherit; font-size: 11px; }
+.backoffice-login-card > small { display: block; margin-top: 17px; color: #a58d98; font-size: 10px; line-height: 1.5; }
+.backoffice-back { margin-bottom: 3px; }
+.backoffice-kicker { display: block; margin-top: 12px; }
+
+@media (max-width: 1050px) { .backoffice-partner-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .backoffice-main-content { padding: 22px 19px 40px; }
+  .backoffice-page-heading h1 { font-size: 27px; }
+  .backoffice-section { padding: 17px; }
+}
+@media (max-width: 560px) {
+  .backoffice-partner-grid, .backoffice-form-grid { grid-template-columns: 1fr; }
+  .backoffice-form-grid .wide { grid-column: auto; }
+  .backoffice-section-head { align-items: flex-start; flex-direction: column; }
+  .backoffice-overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .backoffice-overview-card { min-height: 98px; padding: 13px; }
+  .backoffice-login-card { padding: 23px; }
+  .backoffice-role-pill { display: none; }
+}
+
+.backoffice-stock-uninitialized { display: inline-block; white-space: nowrap; border-radius: 20px; padding: 5px 8px; background: #f1eef0; color: #867780; font-size: 9px; }
+
+.backoffice-image-preview { display: flex; align-items: center; gap: 12px; padding: 10px; border: 1px solid #efe5e9; border-radius: 11px; background: #fff; color: #9a8490; font-size: 10px; }
+.backoffice-image-preview img { width: 72px; height: 84px; object-fit: cover; border-radius: 8px; background: #f8f2f4; }
+
+
+/* Bibliothèque complète des 136 images provenant de soa.zip, disponible dans chaque compte professionnel. */
+.backoffice-media-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 14px;
+}
+.backoffice-media-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #f0e5e9;
+  border-radius: 13px;
+  background: #fff;
+}
+.backoffice-media-image {
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: #f8f2f4;
+}
+.backoffice-media-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .25s ease;
+}
+.backoffice-media-card:hover .backoffice-media-image img { transform: scale(1.025); }
+.backoffice-media-info { display: grid; gap: 6px; padding: 10px; }
+.backoffice-media-info strong { color: #604656; font-size: 11px; }
+.backoffice-media-info span { color: #9a7888; font-size: 9px; }
+.backoffice-media-info small { overflow: hidden; color: #a48e98; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+.backoffice-media-use {
+  width: 100%; margin-top: 3px; padding: 8px 9px; border: 1px solid #ead7e0; border-radius: 8px;
+  background: #fbf3f6; color: #87586e; cursor: pointer; font: inherit; font-size: 9px; font-weight: 700;
+}
+.backoffice-media-use:hover { border-color: #c79aac; background: #f8eaf0; }
+@media (max-width: 560px) { .backoffice-media-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; } }
+
+.backoffice-detail-modal { width:min(850px,100%); }
+.backoffice-actions { align-items:center; }

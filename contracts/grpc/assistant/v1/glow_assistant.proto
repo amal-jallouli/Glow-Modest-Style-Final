@@ -1,0 +1,50 @@
+syntax = "proto3";
+package glow.assistant.v1;
+option java_multiple_files = true;
+option java_package = "tn.iit.glow.assistant.grpc";
+option java_outer_classname = "GlowAssistantProto";
+
+service GlowAssistantService {
+  // RPC unaire : retourne une réponse complète en un seul appel.
+  rpc Chat (ChatRequest) returns (ChatResponse);
+  // Server-streaming : transmet la réponse du modèle Gemini au fil de sa génération.
+  rpc StreamChat (ChatRequest) returns (stream ChatChunk);
+}
+
+// Un tour de conversation déjà échangé (role = "user" ou "assistant").
+message ChatTurn {
+  string role = 1;
+  string text = 2;
+}
+
+message ChatRequest {
+  string user_id = 1;
+  string message = 2;
+  string language = 3;
+  string style_preference = 4;
+  double budget = 5;
+  // Contexte conversationnel (champs ajoutés, rétrocompatibles).
+  repeated ChatTurn history = 6;
+  string favorite_colors = 7;
+  string occasion = 8;
+  repeated string categories = 9;
+  string user_name = 10;
+  string conversation_id = 11;
+}
+message ChatResponse {
+  string conversation_id = 1;
+  string answer = 2;
+  string detected_intent = 3;
+  repeated string suggestions = 4;
+  // GEMINI quand le modèle a répondu, RULE_BASED_FALLBACK sinon.
+  string engine = 5;
+}
+message ChatChunk {
+  string conversation_id = 1;
+  int32 sequence = 2;
+  string text = 3;
+  bool last = 4;
+  // Renseigné sur le dernier fragment : moteur utilisé et éventuel message d'information.
+  string engine = 5;
+  string notice = 6;
+}

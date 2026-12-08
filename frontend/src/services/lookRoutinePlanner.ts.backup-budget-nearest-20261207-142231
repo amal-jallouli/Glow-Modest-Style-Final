@@ -1,0 +1,46 @@
+/**
+ * Looks et routines : sélection locale utilisée en repli quand le Planner Service
+ * est injoignable, et étapes des rituels skincare.
+ */
+import { looks, routineSteps, type Look, type Product } from "../data";
+import { getProduct } from "./catalogService";
+import { normalizeProfile, type Profile } from "./profileService";
+import { streamLookAlternatives } from "./recommendationService";
+
+export function planLook(
+  input: Profile,
+  occasion: string,
+  catalog: readonly Product[],
+  previousLookId?: string | null,
+): { look: Look | null; alternatives: Look[] } {
+  const profile = normalizeProfile(input);
+  const eligible = [...streamLookAlternatives(looks, profile, occasion)].filter((look) => {
+    const pieces = look.ids.map((id) => getProduct(id, catalog));
+    return (
+      pieces.every(Boolean) &&
+      pieces.reduce((sum, piece) => sum + (piece?.price || 0), 0) <= profile.budget
+    );
+  });
+  if (!eligible.length) return { look: null, alternatives: [] };
+
+  // Le classement reste pertinent, mais on explore les quatre meilleurs looks
+  // compatibles avec le budget au lieu de toujours prendre eligible[0].
+  const shortlist = eligible.slice(0, Math.min(4, eligible.length));
+  const withoutPrevious = shortlist.filter((look) => look.id !== previousLookId);
+  const pool = withoutPrevious.length ? withoutPrevious : shortlist;
+  const selected = pool[Math.floor(Math.random() * pool.length)];
+
+  return {
+    look: { ...selected, occasion },
+    alternatives: eligible.filter((look) => look.id !== selected.id),
+  };
+}
+
+export function planRoutine(period: "morning" | "evening") {
+  return routineSteps[period].map(([title, description, icon], index) => ({
+    step: index + 1,
+    title,
+    description,
+    icon,
+  }));
+}

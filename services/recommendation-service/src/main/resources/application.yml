@@ -1,0 +1,42 @@
+# Configuration externalisee : chaque valeur peut etre surchargee par une
+# variable d'environnement (docker-compose / .env). Aucune adresse en dur dans le code.
+spring:
+  application:
+    name: recommendation-service
+
+server:
+  port: ${HTTP_PORT:8080}
+
+grpc:
+  server:
+    port: ${GRPC_PORT:9090}
+    reflection-service-enabled: true
+
+# Client REST vers le Catalog Service (etape 5)
+catalog:
+  url: ${CATALOG_URL:http://localhost:8082}
+  timeout-ms: ${CATALOG_TIMEOUT_MS:2000}
+
+openai:
+  fashion:
+    enabled: ${OPENAI_FASHION_ENABLED:true}
+  api-key: ${OPENAI_API_KEY:}
+  model: ${OPENAI_MODEL:gpt-6-luna}
+  base-url: ${OPENAI_BASE_URL:https://api.openai.com/v1}
+  timeout-seconds: ${OPENAI_TIMEOUT_SECONDS:12}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+# Logs sur stdout (pas de fichier), exige par l'enonce
+logging:
+  level:
+    root: ${LOG_LEVEL:INFO}
+    tn.iit.glow: ${APP_LOG_LEVEL:INFO}

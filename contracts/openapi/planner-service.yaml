@@ -1,0 +1,447 @@
+openapi: 3.0.3
+info:
+  title: Glow & Modest Style - Look & Routine Planner API
+  version: 1.0.0
+  description: |
+    Service metier REST qui genere des looks et routines personnalises.
+    Le Planner orchestre :
+      - Profile Service (REST)       -> preferences (style, couleurs, budget)
+      - Catalog Service (REST)       -> produits candidats
+      - Recommendation Service (gRPC, recommendation/v1) -> classement + alternatives
+      - Partner Store Service (SOAP) -> disponibilite du stock
+    Expose via l'API Gateway sous /api/v1/plans/**.
+  contact:
+    name: Amal - Look & Routine Planner
+servers:
+  - url: http://localhost:8087
+    description: Via l'API Gateway
+  - url: http://planner-service:8083
+    description: DNS interne Docker Compose
+
+tags:
+  - name: Plans
+    description: Generation et consultation des looks / routines
+
+paths:
+  /api/v1/plans/generate:
+    post:
+      tags: [Plans]
+      operationId: generatePlan
+      summary: Generer un look et une routine personnalises
+      description: |
+        Recupere le profil, filtre le catalogue, fait classer les produits par
+        Recommendation (gRPC) puis verifie le stock aupres du Partner Store (SOAP).
+        Les modes exclusifs sont verifies aupres de Glow Challenges et exigent
+        les badges correspondants (BEIGE_SIGNATURE / CREATIVE_*).
+        Si un service non critique est indisponible, la generation retourne un
+        resultat PARTIAL avec des warnings au lieu d'echouer.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenerateLookRequest'
+            examples:
+              wedding:
+                summary: Look de mariage avec routine makeup
+                value:
+                  profileId: 1
+                  occasion: WEDDING
+                  budget: 150.0
+                  preferredColors: [beige, dusty pink]
+                  style: elegant
+                  exclusiveMode: BEIGE_SIGNATURE
+                  includeRoutine: true
+                  routineTypes: [MAKEUP, SKINCARE]
+      responses:
+        '201':
+          description: Plan genere (COMPLETE ou PARTIAL)
+          headers:
+            Location:
+              description: URI du plan cree
+              schema:
+                type: string
+                example: /api/v1/plans/42
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          description: Badge requis non obtenu pour le mode exclusif demande
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Profil inexistant (Profile Service)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Aucun produit candidat ne correspond aux criteres
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '504':
+          description: Delai depasse lors d'un appel inter-services
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/plans/{id}:
+    get:
+      tags: [Plans]
+      operationId: getPlanById
+      summary: Recuperer un plan sauvegarde
+      parameters:
+        - $ref: '#/components/parameters/PlanId'
+      responses:
+        '200':
+          description: Plan trouve
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          description: Plan inexistant
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                timestamp: '2026-11-19T12:00:00Z'
+                status: 404
+                error: Not Found
+                code: PLAN_NOT_FOUND
+                message: Plan 99 introuvable
+                path: /api/v1/plans/99
+
+components:
+  parameters:
+    PlanId:
+      name: id
+      in: path
+      required: true
+      description: Identifiant du plan
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+
+  responses:
+    BadRequest:
+      description: Requete invalide (validation)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            timestamp: '2026-11-19T12:00:00Z'
+            status: 400
+            error: Bad Request
+            code: VALIDATION_ERROR
+            message: La requete contient des champs invalides
+            path: /api/v1/plans/generate
+            details:
+              - field: budget
+                message: doit etre superieur a 0
+    ServiceUnavailable:
+      description: Service critique indisponible (Profile ou Catalog) - circuit breaker ouvert
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            timestamp: '2026-11-19T12:00:00Z'
+            status: 503
+            error: Service Unavailable
+            code: CATALOG_UNAVAILABLE
+            message: Le catalogue est temporairement indisponible
+            path: /api/v1/plans/generate
+
+  schemas:
+    Occasion:
+      type: string
+      enum: [DAILY, WORK, UNIVERSITY, WEDDING, EID, PARTY, CASUAL, TRAVEL]
+      example: WEDDING
+
+    ProductCategory:
+      type: string
+      enum: [HIJAB, CLOTHING, MAKEUP, SKINCARE]
+
+    RoutineType:
+      type: string
+      enum: [SKINCARE, MAKEUP]
+
+    AvailabilityStatus:
+      type: string
+      description: |
+        AVAILABLE / OUT_OF_STOCK : reponse du Partner Store.
+        UNKNOWN : SOAP Fault, timeout ou fallback du circuit breaker.
+      enum: [AVAILABLE, OUT_OF_STOCK, UNKNOWN]
+
+    PlanStatus:
+      type: string
+      description: |
+        COMPLETE : tous les services ont repondu.
+        PARTIAL : un service non critique (Recommendation ou Partner Store) a echoue, fallback applique.
+      enum: [COMPLETE, PARTIAL]
+
+    GenerateLookRequest:
+      type: object
+      required: [profileId, occasion, budget]
+      properties:
+        profileId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 1
+        occasion:
+          $ref: '#/components/schemas/Occasion'
+        budget:
+          type: number
+          format: double
+          minimum: 0
+          exclusiveMinimum: true
+          maximum: 10000
+          description: Budget maximum en TND
+          example: 150.0
+        style:
+          type: string
+          maxLength: 50
+          description: Surcharge optionnelle du style du profil
+          example: elegant
+        preferredColors:
+          type: array
+          maxItems: 10
+          description: Surcharge optionnelle des couleurs du profil
+          items:
+            type: string
+            maxLength: 30
+          example: [beige, dusty pink]
+        categories:
+          type: array
+          description: Categories a inclure (par defaut toutes)
+          items:
+            $ref: '#/components/schemas/ProductCategory'
+        includeRoutine:
+          type: boolean
+          default: true
+        routineTypes:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoutineType'
+          example: [MAKEUP]
+        exclusiveMode:
+          type: string
+          nullable: true
+          enum: [BEIGE_SIGNATURE, CREATIVE_PASTEL, CREATIVE_CONTRAST, CREATIVE_MIX]
+          description: |
+            Optionnel. BEIGE_SIGNATURE exige le badge Beige Icon.
+            Les modes CREATIVE_* exigent le badge Creative Stylist.
+            Glow Challenges est la source de verite pour cette verification.
+
+    Availability:
+      type: object
+      required: [status]
+      properties:
+        status:
+          $ref: '#/components/schemas/AvailabilityStatus'
+        quantity:
+          type: integer
+          minimum: 0
+          nullable: true
+          description: Renseigne uniquement si le Partner Store le renvoie
+        checkedAt:
+          type: string
+          format: date-time
+
+    LookItem:
+      type: object
+      required: [productId, name, category, price, rank]
+      properties:
+        productId:
+          type: integer
+          format: int64
+          example: 12
+        name:
+          type: string
+          example: Hijab mousseline beige
+        category:
+          $ref: '#/components/schemas/ProductCategory'
+        brand:
+          type: string
+          example: Modest Line
+        price:
+          type: number
+          format: double
+          example: 35.0
+        imageUrl:
+          type: string
+          format: uri
+        rank:
+          type: integer
+          minimum: 1
+          description: Ordre de pertinence retourne par Recommendation (gRPC)
+        score:
+          type: number
+          format: double
+          nullable: true
+          description: Score de classement (absent si fallback)
+        alternative:
+          type: boolean
+          default: false
+          description: true si le produit remplace un produit indisponible ou hors budget
+        replacesProductId:
+          type: integer
+          format: int64
+          nullable: true
+        availability:
+          $ref: '#/components/schemas/Availability'
+
+    Look:
+      type: object
+      required: [id, title, items, totalPrice]
+      properties:
+        id:
+          type: integer
+          format: int64
+        title:
+          type: string
+          example: Look mariage elegant beige
+        description:
+          type: string
+        totalPrice:
+          type: number
+          format: double
+          example: 128.5
+        withinBudget:
+          type: boolean
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LookItem'
+
+    RoutineStep:
+      type: object
+      required: [order, action]
+      properties:
+        order:
+          type: integer
+          minimum: 1
+        action:
+          type: string
+          example: Appliquer la creme hydratante
+        productId:
+          type: integer
+          format: int64
+          nullable: true
+        productName:
+          type: string
+          nullable: true
+
+    Routine:
+      type: object
+      required: [id, type, steps]
+      properties:
+        id:
+          type: integer
+          format: int64
+        type:
+          $ref: '#/components/schemas/RoutineType'
+        title:
+          type: string
+          example: Routine makeup naturelle
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoutineStep'
+
+    PlanResponse:
+      type: object
+      required: [id, profileId, occasion, budget, status, createdAt, looks]
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 42
+        profileId:
+          type: integer
+          format: int64
+          example: 1
+        occasion:
+          $ref: '#/components/schemas/Occasion'
+        budget:
+          type: number
+          format: double
+          example: 150.0
+        status:
+          $ref: '#/components/schemas/PlanStatus'
+        createdAt:
+          type: string
+          format: date-time
+        looks:
+          type: array
+          items:
+            $ref: '#/components/schemas/Look'
+        routines:
+          type: array
+          items:
+            $ref: '#/components/schemas/Routine'
+        warnings:
+          type: array
+          description: Messages de degradation (ex. stock partenaire indisponible)
+          items:
+            type: string
+          example: [Stock partenaire indisponible - statut UNKNOWN applique]
+
+    FieldError:
+      type: object
+      properties:
+        field:
+          type: string
+        message:
+          type: string
+
+    ErrorResponse:
+      type: object
+      required: [timestamp, status, error, message, path]
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        status:
+          type: integer
+        error:
+          type: string
+        code:
+          type: string
+          description: Code metier stable
+          enum:
+            - VALIDATION_ERROR
+            - PLAN_NOT_FOUND
+            - PROFILE_NOT_FOUND
+            - NO_CANDIDATE_PRODUCTS
+            - PROFILE_UNAVAILABLE
+            - CATALOG_UNAVAILABLE
+            - RECOMMENDATION_UNAVAILABLE
+            - PARTNER_STORE_UNAVAILABLE
+            - UPSTREAM_TIMEOUT
+            - INTERNAL_ERROR
+        message:
+          type: string
+        path:
+          type: string
+        details:
+          type: array
+          items:
+            $ref: '#/components/schemas/FieldError'

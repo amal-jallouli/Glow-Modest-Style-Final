@@ -1,0 +1,455 @@
+openapi: 3.0.3
+info:
+  title: Glow & Modest Style - Catalog Service API
+  version: 1.0.0
+  description: Contrat REST unique du Catalog Service. Products est développé par Mariem ; Looks et Routines sont développés
+    par Tasnime. Le stock partenaire reste dans le Partner Store Service.
+servers:
+- url: http://localhost:8082
+  description: 'Accès direct. Gateway : /api/v1/catalog/{ressource}'
+tags:
+- name: Products
+  description: Catalogue des produits - Mariem
+- name: Looks
+  description: Looks et associations aux produits - Tasnime
+- name: Routines
+  description: Routines et associations aux produits - Tasnime
+paths:
+  /api/v1/products:
+    get:
+      tags:
+      - Products
+      summary: Rechercher et filtrer les produits
+      parameters:
+      - in: query
+        name: q
+        schema:
+          type: string
+      - in: query
+        name: category
+        schema:
+          type: string
+      - in: query
+        name: brand
+        schema:
+          type: string
+      - in: query
+        name: minPrice
+        schema:
+          type: number
+          format: double
+      - in: query
+        name: maxPrice
+        schema:
+          type: number
+          format: double
+      - in: query
+        name: page
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+      - in: query
+        name: size
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 10
+      - in: query
+        name: sort
+        schema:
+          type: string
+          example: name
+          asc: null
+      - name: partnerSlug
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Page de produits
+    post:
+      tags:
+      - Products
+      summary: Créer un produit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductRequest'
+      responses:
+        '201':
+          description: Produit créé
+        '400':
+          description: Données invalides
+        '401':
+          description: Authentification requise
+        '403':
+          description: Accès refusé
+      security:
+      - bearerAuth: []
+  /api/v1/products/{id}:
+    get:
+      tags:
+      - Products
+      summary: Consulter un produit
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Produit trouvé
+        '404':
+          description: Produit introuvable
+    put:
+      tags:
+      - Products
+      summary: Modifier un produit
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductRequest'
+      responses:
+        '200':
+          description: Produit modifié
+        '400':
+          description: Données invalides
+        '404':
+          description: Produit introuvable
+        '401':
+          description: Authentification requise
+        '403':
+          description: Accès refusé
+      security:
+      - bearerAuth: []
+    delete:
+      tags:
+      - Products
+      summary: Supprimer un produit
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '204':
+          description: Produit supprimé
+        '404':
+          description: Produit introuvable
+        '401':
+          description: Authentification requise
+        '403':
+          description: Accès refusé
+      security:
+      - bearerAuth: []
+  /api/v1/looks:
+    get:
+      tags:
+      - Looks
+      summary: Lister les looks
+      responses:
+        '200':
+          description: Liste des looks
+    post:
+      tags:
+      - Looks
+      summary: Créer un look et l'associer à des produits
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LookRequest'
+      responses:
+        '201':
+          description: Look créé
+        '400':
+          description: Données invalides
+  /api/v1/looks/{id}:
+    get:
+      tags:
+      - Looks
+      summary: Consulter un look
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Look trouvé
+        '404':
+          description: Look introuvable
+    put:
+      tags:
+      - Looks
+      summary: Modifier un look
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LookRequest'
+      responses:
+        '200':
+          description: Look modifié
+    delete:
+      tags:
+      - Looks
+      summary: Supprimer un look
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '204':
+          description: Look supprimé
+  /api/v1/routines:
+    get:
+      tags:
+      - Routines
+      summary: Lister les routines
+      responses:
+        '200':
+          description: Liste des routines
+    post:
+      tags:
+      - Routines
+      summary: Créer une routine et l'associer à des produits
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoutineRequest'
+      responses:
+        '201':
+          description: Routine créée
+        '400':
+          description: Données invalides
+  /api/v1/routines/{id}:
+    get:
+      tags:
+      - Routines
+      summary: Consulter une routine
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Routine trouvée
+        '404':
+          description: Routine introuvable
+    put:
+      tags:
+      - Routines
+      summary: Modifier une routine
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoutineRequest'
+      responses:
+        '200':
+          description: Routine modifiée
+    delete:
+      tags:
+      - Routines
+      summary: Supprimer une routine
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '204':
+          description: Routine supprimée
+  /api/v1/media-assets:
+    get:
+      summary: Lister la bibliothèque
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MediaAsset'
+        default:
+          description: Erreur métier ou service indisponible
+    post:
+      summary: Importer une image
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaAsset'
+        '401':
+          description: Authentification requise
+        '403':
+          description: Accès refusé
+        '400':
+          description: Entrées invalides
+        default:
+          description: Erreur métier ou service indisponible
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                label:
+                  type: string
+                category:
+                  type: string
+                partnerSlug:
+                  type: string
+              required:
+              - file
+              - label
+              - category
+              - partnerSlug
+      security:
+      - bearerAuth: []
+  /api/v1/media-assets/file/{key}:
+    get:
+      summary: Télécharger une image
+      responses:
+        '200':
+          description: Succès
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+        '400':
+          description: Entrées invalides
+        default:
+          description: Erreur métier ou service indisponible
+      parameters:
+      - name: key
+        in: path
+        required: true
+        schema:
+          type: string
+components:
+  parameters:
+    Id:
+      in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+        format: int64
+  schemas:
+    ProductRequest:
+      type: object
+      required:
+      - name
+      - category
+      - price
+      - partnerSlug
+      properties:
+        name:
+          type: string
+          maxLength: 140
+        description:
+          type: string
+          maxLength: 1500
+        category:
+          type: string
+          maxLength: 80
+        brand:
+          type: string
+          maxLength: 100
+        price:
+          type: number
+          format: double
+          exclusiveMinimum: 0
+        currency:
+          type: string
+          minLength: 3
+          maxLength: 3
+          default: TND
+        imageUrl:
+          type: string
+          maxLength: 1000
+        partnerSlug:
+          type: string
+          maxLength: 80
+    LookRequest:
+      type: object
+      required:
+      - title
+      properties:
+        title:
+          type: string
+          maxLength: 140
+        description:
+          type: string
+        occasion:
+          type: string
+          maxLength: 100
+        budget:
+          type: number
+          format: double
+          minimum: 0
+        productIds:
+          type: array
+          items:
+            type: integer
+            format: int64
+    RoutineRequest:
+      type: object
+      required:
+      - title
+      - type
+      properties:
+        title:
+          type: string
+          maxLength: 140
+        description:
+          type: string
+        type:
+          type: string
+          enum:
+          - SKINCARE
+          - MAKEUP
+          - HAIRCARE
+        skinType:
+          type: string
+          maxLength: 80
+        productIds:
+          type: array
+          items:
+            type: integer
+            format: int64
+    MediaAsset:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        assetKey:
+          type: string
+        label:
+          type: string
+        originalName:
+          type: string
+        category:
+          type: string
+        partnerSlug:
+          type: string
+        imageUrl:
+          type: string
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

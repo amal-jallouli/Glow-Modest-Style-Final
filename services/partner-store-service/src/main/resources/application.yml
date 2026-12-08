@@ -1,0 +1,37 @@
+server:
+  port: ${SERVER_PORT:8086}
+spring:
+  application:
+    name: partner-store-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/partner_store_db}
+    username: ${SPRING_DATASOURCE_USERNAME:partner_user}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    show-sql: false
+logging:
+  level:
+    org.springframework.ws: INFO
+    com.glowmodest.partnerstore: INFO
+
+# Vérification des badges auprès de Glow Challenges (appel interne réseau Docker).
+glow:
+  challenges:
+    base-url: ${GLOW_CHALLENGES_SERVICE_URL:http://localhost:8094}
+
+  jwt:
+    secret: ${GLOW_JWT_SECRET:}
+
+catalog:
+  service:
+    base-url: ${CATALOG_SERVICE_URL:http://localhost:8082}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

@@ -1,0 +1,265 @@
+{
+    "openapi": "3.0.1",
+    "info": {
+        "title": "OpenAPI definition",
+        "version": "v0"
+    },
+    "servers": [
+        {
+            "url": "http://localhost:8094",
+            "description": "Generated server url"
+        }
+    ],
+    "paths": {
+        "/internal/benefits/{userId}": {
+            "get": {
+                "tags": [
+                    "user-benefits-controller"
+                ],
+                "operationId": "getBenefits",
+                "parameters": [
+                    {
+                        "name": "userId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserBenefitsResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/admin/challenges/participations": {
+            "get": {
+                "tags": [
+                    "admin-participations-controller"
+                ],
+                "operationId": "list",
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ParticipationView"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "admin-participations-controller"
+                ],
+                "operationId": "delete",
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "userId",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "challengeId",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "BasketCoupon": {
+                "type": "object",
+                "properties": {
+                    "challengeId": {
+                        "type": "string"
+                    },
+                    "challengeTitle": {
+                        "type": "string"
+                    },
+                    "couponCode": {
+                        "type": "string"
+                    },
+                    "discountPercent": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                }
+            },
+            "PromoCouponResponse": {
+                "type": "object",
+                "properties": {
+                    "couponId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "challengeId": {
+                        "type": "string"
+                    },
+                    "couponCode": {
+                        "type": "string"
+                    },
+                    "productId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "productName": {
+                        "type": "string"
+                    },
+                    "partnerSlug": {
+                        "type": "string"
+                    },
+                    "discountPercent": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "createdAt": {
+                        "type": "string"
+                    },
+                    "expiresAt": {
+                        "type": "string"
+                    }
+                }
+            },
+            "UserBenefitsResponse": {
+                "type": "object",
+                "properties": {
+                    "userId": {
+                        "type": "string"
+                    },
+                    "totalPoints": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "badges": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "privileges": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "profileStatus": {
+                        "type": "string"
+                    },
+                    "partnerDiscountPercent": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "partnerCouponCode": {
+                        "type": "string"
+                    },
+                    "promoCoupons": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PromoCouponResponse"
+                        }
+                    },
+                    "basketCoupons": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/BasketCoupon"
+                        }
+                    }
+                }
+            },
+            "ParticipationView": {
+                "type": "object",
+                "properties": {
+                    "userId": {
+                        "type": "string"
+                    },
+                    "displayName": {
+                        "type": "string"
+                    },
+                    "challengeId": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "category": {
+                        "type": "string"
+                    },
+                    "progress": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "target": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "completed": {
+                        "type": "boolean"
+                    },
+                    "startDate": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "endDate": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "updatedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "photoCount": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                }
+            }
+        }
+    }
+}

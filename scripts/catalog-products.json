@@ -1,0 +1,422 @@
+[
+  {
+    "id": 1,
+    "name": "Hijab chiffon nude",
+    "description": "Chiffon aérien · Beige rosé",
+    "category": "HIJAB",
+    "brand": "Glow & Modest",
+    "price": 18,
+    "currency": "TND",
+    "imageUrl": "/images/products/hijab-chiffon-nude.jpg"
+  },
+  {
+    "id": 2,
+    "name": "Sérum hydratant",
+    "description": "Acide hyaluronique · 30 ml",
+    "category": "SKINCARE",
+    "brand": "Glow & Modest",
+    "price": 32,
+    "currency": "TND",
+    "imageUrl": "/images/products/serum-hydratant.jpg"
+  },
+  {
+    "id": 3,
+    "name": "Gloss rose nude",
+    "description": "Fini lumineux · Rose doux",
+    "category": "MAKEUP",
+    "brand": "Glow & Modest",
+    "price": 19,
+    "currency": "TND",
+    "imageUrl": "/images/products/gloss-rose-nude.jpg"
+  },
+  {
+    "id": 4,
+    "name": "Pantalon fluide taupe",
+    "description": "Coupe ample · Taille haute",
+    "category": "BOTTOM",
+    "brand": "Glow & Modest",
+    "price": 55,
+    "currency": "TND",
+    "imageUrl": "/images/products/pantalon-fluide-taupe.jpg"
+  },
+  {
+    "id": 5,
+    "name": "Hijab satin moka",
+    "description": "Satin soyeux · Moka",
+    "category": "HIJAB",
+    "brand": "Glow & Modest",
+    "price": 22,
+    "currency": "TND",
+    "imageUrl": "/images/products/hijab-satin-moka.jpg"
+  },
+  {
+    "id": 6,
+    "name": "Crème hydratante",
+    "description": "Texture légère · 50 ml",
+    "category": "SKINCARE",
+    "brand": "Glow & Modest",
+    "price": 28,
+    "currency": "TND",
+    "imageUrl": "/images/products/creme-hydratante.jpg"
+  },
+  {
+    "id": 7,
+    "name": "Blush rose pêche",
+    "description": "Poudre veloutée · Pêche",
+    "category": "MAKEUP",
+    "brand": "Glow & Modest",
+    "price": 24,
+    "currency": "TND",
+    "imageUrl": "/images/products/blush-rose-peche.jpg"
+  },
+  {
+    "id": 8,
+    "name": "Chemise oversize crème",
+    "description": "Coton doux · Coupe modeste",
+    "category": "TOP",
+    "brand": "Glow & Modest",
+    "price": 48,
+    "currency": "TND",
+    "imageUrl": "/images/products/chemise-oversize-creme.jpg"
+  },
+  {
+    "id": 9,
+    "name": "Cardigan lilas",
+    "description": "Maille douce · Lilas",
+    "category": "TOP",
+    "brand": "Glow & Modest",
+    "price": 42,
+    "currency": "TND",
+    "imageUrl": "/images/products/cardigan-lilas.jpg"
+  },
+  {
+    "id": 10,
+    "name": "Sac minimaliste",
+    "description": "Format compact · Beige",
+    "category": "BAG",
+    "brand": "Glow & Modest",
+    "price": 39,
+    "currency": "TND",
+    "imageUrl": "/images/products/sac-minimaliste.jpg"
+  },
+  {
+    "id": 11,
+    "name": "Épingles hijab",
+    "description": "Lot de 6 · Finition dorée",
+    "category": "ACCESSORY",
+    "brand": "Glow & Modest",
+    "price": 8,
+    "currency": "TND",
+    "imageUrl": "/images/products/epingles-hijab.jpg"
+  },
+  {
+    "id": 12,
+    "name": "Mascara définition",
+    "description": "Regard naturel · Noir intense",
+    "category": "MAKEUP",
+    "brand": "Glow & Modest",
+    "price": 26,
+    "currency": "TND",
+    "imageUrl": "/images/products/mascara-definition.jpg"
+  },
+  {
+    "id": 13,
+    "name": "Abaya fluide beige",
+    "description": "Coupe ample · Beige sable",
+    "category": "DRESS",
+    "brand": "Glow & Modest",
+    "price": 79,
+    "currency": "TND",
+    "imageUrl": "/images/products/abaya-fluide-beige.jpg"
+  },
+  {
+    "id": 14,
+    "name": "Robe longue rose poudré",
+    "description": "Ligne épurée · Rose poudré",
+    "category": "DRESS",
+    "brand": "Glow & Modest",
+    "price": 89,
+    "currency": "TND",
+    "imageUrl": "/images/products/robe-longue-rose-poudre.jpg"
+  },
+  {
+    "id": 15,
+    "name": "Hijab léger ivoire",
+    "description": "Voile léger · Ivoire",
+    "category": "HIJAB",
+    "brand": "Glow & Modest",
+    "price": 20,
+    "currency": "TND",
+    "imageUrl": "/images/products/hijab-leger-ivoire.jpg"
+  },
+  {
+    "id": 16,
+    "name": "Hijab jersey gris perle",
+    "description": "Jersey doux · Gris perle",
+    "category": "HIJAB",
+    "brand": "Glow & Modest",
+    "price": 19,
+    "currency": "TND",
+    "imageUrl": "/images/products/hijab-jersey-gris-perle.jpg"
+  },
+  {
+    "id": 17,
+    "name": "Sweat long oversize beige",
+    "description": "Molleton doux · Coupe longue · Beige",
+    "category": "TOP",
+    "brand": "Glow & Modest",
+    "price": 59,
+    "currency": "TND",
+    "imageUrl": "/images/products/sweat-long-oversize-beige.jpg"
+  },
+  {
+    "id": 18,
+    "name": "Jean large brut",
+    "description": "Coupe wide leg · Denim brut",
+    "category": "BOTTOM",
+    "brand": "Glow & Modest",
+    "price": 69,
+    "currency": "TND",
+    "imageUrl": "/images/products/jean-large-brut.jpg"
+  },
+  {
+    "id": 19,
+    "name": "Tote bag en toile écru",
+    "description": "Toile de coton · Écru",
+    "category": "BAG",
+    "brand": "Glow & Modest",
+    "price": 25,
+    "currency": "TND",
+    "imageUrl": "/images/products/tote-bag-toile-ecru.jpg"
+  },
+  {
+    "id": 20,
+    "name": "Hijab mousseline bleu marine",
+    "description": "Mousseline légère · Bleu marine",
+    "category": "HIJAB",
+    "brand": "Glow & Modest",
+    "price": 22,
+    "currency": "TND",
+    "imageUrl": "/images/products/hijab-mousseline-bleu-marine.jpg"
+  },
+  {
+    "id": 21,
+    "name": "Blazer long noir",
+    "description": "Coupe longue · Revers satiné · Noir",
+    "category": "TOP",
+    "brand": "Glow & Modest",
+    "price": 119,
+    "currency": "TND",
+    "imageUrl": "/images/products/blazer-long-noir.jpg"
+  },
+  {
+    "id": 22,
+    "name": "Chemise longue blanche",
+    "description": "Coupe tunique · Blanc",
+    "category": "TOP",
+    "brand": "Glow & Modest",
+    "price": 65,
+    "currency": "TND",
+    "imageUrl": "/images/products/chemise-longue-blanche.jpg"
+  },
+  {
+    "id": 23,
+    "name": "Pantalon tailleur noir",
+    "description": "Coupe droite · Noir",
+    "category": "BOTTOM",
+    "brand": "Glow & Modest",
+    "price": 75,
+    "currency": "TND",
+    "imageUrl": "/images/products/pantalon-tailleur-noir.jpg"
+  },
+  {
+    "id": 24,
+    "name": "Sac cabas en cuir camel",
+    "description": "Cuir lisse · Camel",
+    "category": "BAG",
+    "brand": "Glow & Modest",
+    "price": 89,
+    "currency": "TND",
+    "imageUrl": "/images/products/sac-cabas-cuir-camel.jpg"
+  },
+  {
+    "id": 25,
+    "name": "Hijab modal rose poudré",
+    "description": "Modal doux · Rose poudré",
+    "category": "HIJAB",
+    "brand": "Glow & Modest",
+    "price": 21,
+    "currency": "TND",
+    "imageUrl": "/images/products/hijab-modal-rose-poudre.jpg"
+  },
+  {
+    "id": 26,
+    "name": "Tunique en lin vert sauge",
+    "description": "Lin léger · Vert sauge",
+    "category": "TOP",
+    "brand": "Glow & Modest",
+    "price": 72,
+    "currency": "TND",
+    "imageUrl": "/images/products/tunique-lin-vert-sauge.jpg"
+  },
+  {
+    "id": 27,
+    "name": "Jupe plissée longue beige",
+    "description": "Plissé fluide · Beige",
+    "category": "BOTTOM",
+    "brand": "Glow & Modest",
+    "price": 58,
+    "currency": "TND",
+    "imageUrl": "/images/products/jupe-plissee-longue-beige.jpg"
+  },
+  {
+    "id": 28,
+    "name": "Sac bandoulière rose",
+    "description": "Daim · Chaîne argentée · Rose",
+    "category": "BAG",
+    "brand": "Glow & Modest",
+    "price": 49,
+    "currency": "TND",
+    "imageUrl": "/images/products/sac-bandouliere-rose.jpg"
+  },
+  {
+    "id": 29,
+    "name": "Hijab satin doré",
+    "description": "Satin lumineux · Doré champagne",
+    "category": "HIJAB",
+    "brand": "Glow & Modest",
+    "price": 32,
+    "currency": "TND",
+    "imageUrl": "/images/products/hijab-satin-dore.jpg"
+  },
+  {
+    "id": 30,
+    "name": "Robe de soirée vert émeraude",
+    "description": "Paillettes · Vert émeraude",
+    "category": "DRESS",
+    "brand": "Glow & Modest",
+    "price": 159,
+    "currency": "TND",
+    "imageUrl": "/images/products/robe-soiree-vert-emeraude.jpg"
+  },
+  {
+    "id": 31,
+    "name": "Abaya brodée noire",
+    "description": "Broderies ton sur ton · Noir",
+    "category": "DRESS",
+    "brand": "Glow & Modest",
+    "price": 139,
+    "currency": "TND",
+    "imageUrl": "/images/products/abaya-brodee-noire.jpg"
+  },
+  {
+    "id": 32,
+    "name": "Pochette de soirée dorée",
+    "description": "Strass · Chaîne dorée",
+    "category": "BAG",
+    "brand": "Glow & Modest",
+    "price": 55,
+    "currency": "TND",
+    "imageUrl": "/images/products/pochette-soiree-doree.jpg"
+  },
+  {
+    "id": 33,
+    "name": "Gel nettoyant doux",
+    "description": "Nettoie et purifie · 150 ml",
+    "category": "SKINCARE",
+    "brand": "Glow & Modest",
+    "price": 24,
+    "currency": "TND",
+    "imageUrl": "/images/products/gel-nettoyant-doux.jpg"
+  },
+  {
+    "id": 34,
+    "name": "Lotion tonique",
+    "description": "Tonifie et clarifie · 250 ml",
+    "category": "SKINCARE",
+    "brand": "Glow & Modest",
+    "price": 21,
+    "currency": "TND",
+    "imageUrl": "/images/products/lotion-tonique.jpg"
+  },
+  {
+    "id": 35,
+    "name": "Crème solaire SPF 50",
+    "description": "Très haute protection · 50 ml",
+    "category": "SKINCARE",
+    "brand": "Glow & Modest",
+    "price": 39,
+    "currency": "TND",
+    "imageUrl": "/images/products/creme-solaire-spf50.jpg"
+  },
+  {
+    "id": 36,
+    "name": "Contour des yeux",
+    "description": "Soin illuminateur · 15 ml",
+    "category": "SKINCARE",
+    "brand": "Glow & Modest",
+    "price": 45,
+    "currency": "TND",
+    "imageUrl": "/images/products/contour-des-yeux.jpg"
+  },
+  {
+    "id": 37,
+    "name": "Masque hydratant",
+    "description": "Masque de nuit · 100 ml",
+    "category": "SKINCARE",
+    "brand": "Glow & Modest",
+    "price": 36,
+    "currency": "TND",
+    "imageUrl": "/images/products/masque-hydratant.jpg"
+  },
+  {
+    "id": 38,
+    "name": "Fond de teint fluide",
+    "description": "Fini mat · Tenue 24 h",
+    "category": "MAKEUP",
+    "brand": "Glow & Modest",
+    "price": 48,
+    "currency": "TND",
+    "imageUrl": "/images/products/fond-de-teint-fluide.jpg"
+  },
+  {
+    "id": 39,
+    "name": "Correcteur anticernes",
+    "description": "Couvrance modulable · Applicateur éponge",
+    "category": "MAKEUP",
+    "brand": "Glow & Modest",
+    "price": 29,
+    "currency": "TND",
+    "imageUrl": "/images/products/correcteur-anticernes.jpg"
+  },
+  {
+    "id": 40,
+    "name": "Rouge à lèvres nude",
+    "description": "Fini satiné · Nude rosé",
+    "category": "MAKEUP",
+    "brand": "Glow & Modest",
+    "price": 27,
+    "currency": "TND",
+    "imageUrl": "/images/products/rouge-a-levres-nude.jpg"
+  },
+  {
+    "id": 41,
+    "name": "Palette de fards à paupières",
+    "description": "18 teintes · Mat et pailleté",
+    "category": "MAKEUP",
+    "brand": "Glow & Modest",
+    "price": 42,
+    "currency": "TND",
+    "imageUrl": "/images/products/palette-fards-paupieres.jpg"
+  },
+  {
+    "id": 42,
+    "name": "Eyeliner noir",
+    "description": "Pointe feutre · Noir intense",
+    "category": "MAKEUP",
+    "brand": "Glow & Modest",
+    "price": 18,
+    "currency": "TND",
+    "imageUrl": "/images/products/eyeliner-noir.jpg"
+  }
+]

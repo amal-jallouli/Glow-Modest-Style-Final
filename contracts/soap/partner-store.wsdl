@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:sch="http://glowmodest.com/partner-store" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tns="http://glowmodest.com/partner-store" targetNamespace="http://glowmodest.com/partner-store">
+  <wsdl:types>
+    <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified" targetNamespace="http://glowmodest.com/partner-store">
+    <xs:element name="CheckAvailabilityRequest">
+        <xs:complexType><xs:sequence>
+            <xs:element name="productId" type="xs:string"/>
+            <xs:element name="requestedQuantity" type="xs:int"/>
+        </xs:sequence></xs:complexType>
+    </xs:element>
+    <xs:element name="CheckAvailabilityResponse">
+        <xs:complexType><xs:sequence>
+            <xs:element name="productId" type="xs:string"/>
+            <xs:element name="available" type="xs:boolean"/>
+            <xs:element name="availableQuantity" type="xs:int"/>
+            <xs:element name="storeName" type="xs:string"/>
+            <xs:element name="message" type="xs:string"/>
+        </xs:sequence></xs:complexType>
+    </xs:element>
+    <xs:element name="GetProductStockRequest">
+        <xs:complexType><xs:sequence><xs:element name="productId" type="xs:string"/></xs:sequence></xs:complexType>
+    </xs:element>
+    <xs:element name="GetProductStockResponse">
+        <xs:complexType><xs:sequence>
+            <xs:element name="productId" type="xs:string"/>
+            <xs:element name="availableQuantity" type="xs:int"/>
+            <xs:element name="storeName" type="xs:string"/>
+            <xs:element name="inStock" type="xs:boolean"/>
+        </xs:sequence></xs:complexType>
+    </xs:element>
+</xs:schema>
+  </wsdl:types>
+  <wsdl:message name="GetProductStockResponse">
+    <wsdl:part element="tns:GetProductStockResponse" name="GetProductStockResponse">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="GetProductStockRequest">
+    <wsdl:part element="tns:GetProductStockRequest" name="GetProductStockRequest">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="CheckAvailabilityResponse">
+    <wsdl:part element="tns:CheckAvailabilityResponse" name="CheckAvailabilityResponse">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="CheckAvailabilityRequest">
+    <wsdl:part element="tns:CheckAvailabilityRequest" name="CheckAvailabilityRequest">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:portType name="PartnerStorePort">
+    <wsdl:operation name="GetProductStock">
+      <wsdl:input message="tns:GetProductStockRequest" name="GetProductStockRequest">
+    </wsdl:input>
+      <wsdl:output message="tns:GetProductStockResponse" name="GetProductStockResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="CheckAvailability">
+      <wsdl:input message="tns:CheckAvailabilityRequest" name="CheckAvailabilityRequest">
+    </wsdl:input>
+      <wsdl:output message="tns:CheckAvailabilityResponse" name="CheckAvailabilityResponse">
+    </wsdl:output>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="PartnerStorePortSoap11" type="tns:PartnerStorePort">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="GetProductStock">
+      <soap:operation soapAction=""/>
+      <wsdl:input name="GetProductStockRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="GetProductStockResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="CheckAvailability">
+      <soap:operation soapAction=""/>
+      <wsdl:input name="CheckAvailabilityRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="CheckAvailabilityResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="PartnerStorePortService">
+    <wsdl:port binding="tns:PartnerStorePortSoap11" name="PartnerStorePortSoap11">
+      <soap:address location="http://localhost:8086/ws"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

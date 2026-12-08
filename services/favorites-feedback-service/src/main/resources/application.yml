@@ -1,0 +1,24 @@
+server:
+  port: ${SERVER_PORT:8083}
+spring:
+  application:
+    name: favorites-feedback-service
+  datasource:
+    url: ${DB_URL:jdbc:h2:mem:favoritesfeedbackservicedb}
+    username: ${DB_USERNAME:sa}
+    password: ${DB_PASSWORD:}
+    driver-class-name: ${DB_DRIVER:org.h2.Driver}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+

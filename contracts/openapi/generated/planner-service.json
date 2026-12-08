@@ -1,0 +1,365 @@
+{
+    "openapi": "3.0.1",
+    "info": {
+        "title": "OpenAPI definition",
+        "version": "v0"
+    },
+    "servers": [
+        {
+            "url": "http://localhost:8083",
+            "description": "Generated server url"
+        }
+    ],
+    "paths": {
+        "/api/v1/plans/generate": {
+            "post": {
+                "tags": [
+                    "planner-controller"
+                ],
+                "operationId": "generate",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/GeneratePlanRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PlanResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/plans/{id}": {
+            "get": {
+                "tags": [
+                    "planner-controller"
+                ],
+                "operationId": "getById",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PlanResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "GeneratePlanRequest": {
+                "required": [
+                    "budget",
+                    "occasion",
+                    "profileId"
+                ],
+                "type": "object",
+                "properties": {
+                    "profileId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "occasion": {
+                        "type": "string",
+                        "enum": [
+                            "DAILY",
+                            "WORK",
+                            "UNIVERSITY",
+                            "WEDDING",
+                            "EID",
+                            "PARTY",
+                            "CASUAL",
+                            "TRAVEL"
+                        ]
+                    },
+                    "budget": {
+                        "maximum": 10000,
+                        "exclusiveMaximum": false,
+                        "minimum": 0,
+                        "exclusiveMinimum": true,
+                        "type": "number"
+                    },
+                    "style": {
+                        "maxLength": 50,
+                        "minLength": 0,
+                        "type": "string"
+                    },
+                    "preferredColors": {
+                        "maxItems": 10,
+                        "minItems": 0,
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "categories": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "HIJAB",
+                                "CLOTHING",
+                                "MAKEUP",
+                                "SKINCARE",
+                                "TOP",
+                                "BOTTOM",
+                                "DRESS",
+                                "BAG",
+                                "ACCESSORY"
+                            ]
+                        }
+                    },
+                    "includeRoutine": {
+                        "type": "boolean"
+                    },
+                    "routineTypes": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "SKINCARE",
+                                "MAKEUP"
+                            ]
+                        }
+                    },
+                    "exclusiveMode": {
+                        "maxLength": 40,
+                        "minLength": 0,
+                        "type": "string"
+                    }
+                }
+            },
+            "Availability": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "AVAILABLE",
+                            "OUT_OF_STOCK",
+                            "UNKNOWN"
+                        ]
+                    },
+                    "quantity": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "checkedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "Look": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "totalPrice": {
+                        "type": "number"
+                    },
+                    "withinBudget": {
+                        "type": "boolean"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/LookItem"
+                        }
+                    }
+                }
+            },
+            "LookItem": {
+                "type": "object",
+                "properties": {
+                    "productId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "category": {
+                        "type": "string",
+                        "enum": [
+                            "HIJAB",
+                            "CLOTHING",
+                            "MAKEUP",
+                            "SKINCARE",
+                            "TOP",
+                            "BOTTOM",
+                            "DRESS",
+                            "BAG",
+                            "ACCESSORY"
+                        ]
+                    },
+                    "brand": {
+                        "type": "string"
+                    },
+                    "price": {
+                        "type": "number"
+                    },
+                    "imageUrl": {
+                        "type": "string"
+                    },
+                    "rank": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "score": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "alternative": {
+                        "type": "boolean"
+                    },
+                    "replacesProductId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "availability": {
+                        "$ref": "#/components/schemas/Availability"
+                    }
+                }
+            },
+            "PlanResponse": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "profileId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "occasion": {
+                        "type": "string",
+                        "enum": [
+                            "DAILY",
+                            "WORK",
+                            "UNIVERSITY",
+                            "WEDDING",
+                            "EID",
+                            "PARTY",
+                            "CASUAL",
+                            "TRAVEL"
+                        ]
+                    },
+                    "budget": {
+                        "type": "number"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "COMPLETE",
+                            "PARTIAL"
+                        ]
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "looks": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Look"
+                        }
+                    },
+                    "routines": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Routine"
+                        }
+                    },
+                    "warnings": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                }
+            },
+            "Routine": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "SKINCARE",
+                            "MAKEUP"
+                        ]
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "steps": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RoutineStep"
+                        }
+                    }
+                }
+            },
+            "RoutineStep": {
+                "type": "object",
+                "properties": {
+                    "order": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "action": {
+                        "type": "string"
+                    },
+                    "productId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "productName": {
+                        "type": "string"
+                    }
+                }
+            }
+        }
+    }
+}

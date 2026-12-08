@@ -1,0 +1,58 @@
+syntax = "proto3";
+
+package glow.recommendation.v1;
+
+option java_multiple_files = true;
+option java_package = "tn.iit.glow.recommendation.grpc";
+
+// =====================================================================
+// Contrat du Recommendation Service (gRPC) - version 1
+// Port gRPC : 9090 (variable GRPC_PORT)
+// Proprietaire : Molka
+//
+// Statuts gRPC renvoyes :
+//   INVALID_ARGUMENT : criteria absent, ou max_budget < 0
+//   NOT_FOUND        : aucun produit disponible a classer
+//   UNAVAILABLE      : Catalog Service injoignable (etape Catalog)
+//   INTERNAL         : erreur inattendue
+//   DEADLINE_EXCEEDED: delai depasse (deadline definie par le client)
+//
+// Regle de compatibilite : on ajoute des champs avec de NOUVEAUX numeros,
+// on ne change jamais un numero existant (versionnement v1).
+// =====================================================================
+service RecommendationService {
+  // Unaire : renvoie la liste complete classee (principales + alternatives).
+  rpc RankProducts (RankRequest) returns (RankResponse);
+
+  // Server-streaming : envoie les recommandations une par une,
+  // du meilleur au moins bon, puis les alternatives.
+  rpc StreamRecommendations (RankRequest) returns (stream Recommendation);
+}
+
+// Criteres de l'utilisatrice (viennent du profil et du formulaire).
+message Criteria {
+  string style = 1;             // ex : "casual", "elegant", "natural"
+  repeated string colors = 2;   // couleurs preferees, ex : ["beige", "noir"]
+  string occasion = 3;          // ex : "quotidien", "soiree", "mariage"
+  double max_budget = 4;        // budget maximum ; 0 = pas de limite ; < 0 = invalide
+}
+
+message RankRequest {
+  Criteria criteria = 1;        // obligatoire
+  int32 limit = 2;              // nb max de recommandations principales ; 0 = defaut (5)
+}
+
+message Recommendation {
+  string product_id = 1;
+  string name = 2;
+  string category = 3;          // hijab, clothing, makeup, skincare
+  double price = 4;
+  double score = 5;             // plus grand = plus pertinent (sert au classement)
+  int32 rank = 6;               // 1 = meilleur
+  bool is_alternative = 7;      // true = produit propose en remplacement
+  string reason = 8;            // explication lisible du classement
+}
+
+message RankResponse {
+  repeated Recommendation recommendations = 1;
+}

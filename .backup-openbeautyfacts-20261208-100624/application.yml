@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: beauty-scanner-service
+server:
+  port: ${HTTP_PORT:8093}
+grpc:
+  server:
+    port: ${GRPC_PORT:9093}
+    reflection-service-enabled: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
